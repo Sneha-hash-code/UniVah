@@ -1,27 +1,30 @@
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import Card from "../common/Card";
 
 const routes = [
   {
     from: "Ruston, LA",
     to: "Monroe, LA",
-    time: "Around 35 min",
-  },
-  {
-    from: "Ruston, LA",
-    to: "Shreveport, LA",
-    time: "Around 1 hr 10 min",
+    corridor: "I-20 East",
+    time: "~35 min",
   },
   {
     from: "Ruston, LA",
     to: "Grambling, LA",
-    time: "Around 15 min",
+    corridor: "Hwy 149 / I-20",
+    time: "~15 min",
   },
   {
     from: "Ruston, LA",
     to: "West Monroe, LA",
-    time: "Around 30 min",
+    corridor: "I-20 East",
+    time: "~30 min",
+  },
+  {
+    from: "Ruston, LA",
+    to: "Shreveport, LA",
+    corridor: "I-20 West",
+    time: "~1 hr 10 min",
   },
 ];
 
@@ -33,73 +36,67 @@ function PopularRoutes() {
   };
 
   return (
-    <section className="bg-white py-20">
+    <section className="bg-paper py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-blue-600">
-              Popular routes
+            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Frequent Corridors
             </p>
-
-            <h2 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
-              Where are you heading?
+            <h2 className="mt-1.5 font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+              Common student routes from Ruston
             </h2>
-
-            <p className="mt-3 max-w-xl text-slate-600">
-              Discover popular routes around Ruston and nearby communities.
-            </p>
           </div>
 
           <button
             type="button"
             onClick={() => navigate("/find-ride")}
-            className="flex items-center gap-2 self-start text-sm font-semibold text-blue-600 hover:text-blue-700 sm:self-auto"
+            className="inline-flex items-center gap-1.5 self-start text-sm font-semibold text-navy transition-colors hover:text-navy-hover sm:self-auto"
           >
-            Explore rides
-            <ArrowRight size={17} />
+            Browse all available rides
+            <ArrowRight size={15} />
           </button>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {routes.map((route) => (
-            <Card
+            <button
               key={`${route.from}-${route.to}`}
+              type="button"
               onClick={() => handleRouteClick(route.from, route.to)}
-              className="group cursor-pointer transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg"
+              className="group flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-5 text-left transition-colors duration-150 hover:border-navy/50"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition">
-                <MapPin size={21} />
-              </div>
+              <div>
+                <div className="flex items-center justify-between text-xs text-zinc-500">
+                  <span>{route.corridor}</span>
+                  <span className="tabular-nums font-medium">{route.time}</span>
+                </div>
 
-              <div className="mt-6">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  From
-                </p>
-
-                <p className="mt-1 font-bold text-slate-900">
-                  {route.from}
-                </p>
-
-                <div className="my-3 border-t border-dashed border-slate-200" />
-
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  To
-                </p>
-
-                <p className="mt-1 font-bold text-slate-900">
-                  {route.to}
-                </p>
-
-                <div className="mt-4 flex items-center justify-between">
-                  <p className="text-xs text-slate-500 font-medium">
-                    {route.time}
-                  </p>
-                  <span className="text-xs font-bold text-blue-600 opacity-0 group-hover:opacity-100 transition">
-                    View rides →
-                  </span>
+                <div className="mt-4 flex items-center gap-2.5">
+                  <div className="flex flex-col items-center py-0.5">
+                    <span className="h-2 w-2 rounded-full border-2 border-navy bg-white" />
+                    <span className="my-1 h-4 w-px bg-stone-300" />
+                    <span className="h-2 w-2 rounded-xs bg-pine" />
+                  </div>
+                  <div className="min-w-0 space-y-1.5">
+                    <p className="truncate text-sm font-medium text-zinc-600">
+                      {route.from}
+                    </p>
+                    <p className="truncate font-display text-base font-bold text-zinc-900">
+                      {route.to}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </Card>
+
+              <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-3 text-xs font-semibold text-navy">
+                <span>Check rides</span>
+                <ArrowRight
+                  size={14}
+                  className="transition-transform duration-150 group-hover:translate-x-0.5"
+                />
+              </div>
+            </button>
           ))}
         </div>
       </div>

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowRight, MapPin, CalendarDays, Users, Search } from "lucide-react";
+import { Search, ArrowRight } from "lucide-react";
 import { locations } from "../../data/locations";
+import { getButtonClassName } from "../common/buttonStyles";
+import heroCarpoolImg from "../../assets/hero-carpool.jpg";
 
 function Hero() {
   const navigate = useNavigate();
@@ -25,68 +27,72 @@ function Hero() {
   };
 
   return (
-    <section className="overflow-hidden bg-slate-50">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-2 lg:items-center lg:px-8">
-        <div>
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700">
-            <MapPin size={16} />
-            Ride sharing in Ruston, Louisiana
-          </div>
+    <section className="bg-paper pb-12 pt-4 sm:pb-16 sm:pt-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Photographic Hero Banner */}
+        <div className="relative overflow-hidden rounded-2xl border border-stone-200 bg-zinc-900">
+          <img
+            src={heroCarpoolImg}
+            alt="Students loading luggage into a sedan on campus before a shared trip"
+            className="h-[420px] w-full object-cover object-center sm:h-[480px] lg:h-[520px]"
+          />
 
-          <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
-            Your ride.
-            <span className="text-blue-600"> Your way.</span>
-          </h1>
+          <div
+            className="absolute inset-0 bg-gradient-to-r from-zinc-950/85 via-zinc-950/55 to-zinc-950/20"
+            aria-hidden="true"
+          />
 
-          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-            Find affordable rides, share your journey, and travel around
-            Ruston and beyond with UniVah.
-          </p>
+          <div className="absolute inset-0 flex flex-col justify-end p-6 sm:p-10 lg:justify-center lg:p-14">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-stone-300">
+                Ruston, Louisiana • Student Carpooling
+              </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              to="/find-ride"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98]"
-            >
-              Find a Ride
-              <ArrowRight size={18} />
-            </Link>
+              <h1 className="mt-3 font-display text-3xl font-bold leading-[1.12] text-white sm:text-5xl">
+                Share the drive across campus and the I-20 corridor.
+              </h1>
 
-            <Link
-              to="/offer-ride"
-              className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Offer a Ride
-            </Link>
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-stone-200 sm:text-lg">
+                Connect with verified students heading between Ruston,
+                Grambling, Monroe, and Shreveport. Split fuel costs and pay in
+                person at drop-off.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <Link
+                  to="/offer-ride"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                >
+                  Driving somewhere? Offer a ride
+                  <ArrowRight size={15} />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl sm:p-7">
-          <h2 className="text-xl font-bold text-slate-900">
-            Where are you going?
-          </h2>
-
-          <p className="mt-1 text-sm text-slate-500">
-            Find a ride that fits your journey.
-          </p>
-
-          <form onSubmit={handleSearch} className="mt-6 space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Leaving from
-              </label>
-              <div className="relative">
-                <MapPin
-                  size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
+        {/* Integrated Search Bar */}
+        <div className="relative z-10 mx-auto -mt-8 max-w-6xl px-2 sm:-mt-10 sm:px-6">
+          <form
+            onSubmit={handleSearch}
+            className="rounded-xl border border-stone-200 bg-white p-4 shadow-md sm:p-5"
+          >
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-3">
+                <label
+                  htmlFor="hero-from"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+                >
+                  Leaving from
+                </label>
                 <select
+                  id="hero-from"
                   name="from"
                   value={formData.from}
                   onChange={handleChange}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10"
                 >
-                  <option value="">Any pickup location</option>
+                  <option value="">Any pickup</option>
                   {Object.values(locations).map((loc) => (
                     <option key={loc.name} value={loc.name}>
                       {loc.name}
@@ -94,22 +100,20 @@ function Hero() {
                   ))}
                 </select>
               </div>
-            </div>
 
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Going to
-              </label>
-              <div className="relative">
-                <MapPin
-                  size={18}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                />
+              <div className="lg:col-span-3">
+                <label
+                  htmlFor="hero-to"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+                >
+                  Going to
+                </label>
                 <select
+                  id="hero-to"
                   name="to"
                   value={formData.to}
                   onChange={handleChange}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10"
                 >
                   <option value="">Any destination</option>
                   {Object.values(locations).map((loc) => (
@@ -119,61 +123,62 @@ function Hero() {
                   ))}
                 </select>
               </div>
-            </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <div className="lg:col-span-2">
+                <label
+                  htmlFor="hero-date"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+                >
                   Date
                 </label>
-                <div className="relative">
-                  <CalendarDays
-                    size={18}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                  <input
-                    name="date"
-                    type="date"
-                    value={formData.date}
-                    onChange={handleChange}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
+                <input
+                  id="hero-date"
+                  name="date"
+                  type="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10"
+                />
               </div>
 
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Passengers
+              <div className="lg:col-span-2">
+                <label
+                  htmlFor="hero-seats"
+                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+                >
+                  Seats
                 </label>
-                <div className="relative">
-                  <Users
-                    size={18}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-                  <select
-                    name="seats"
-                    value={formData.seats}
-                    onChange={handleChange}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
-                  >
-                    <option value="1">1 passenger</option>
-                    <option value="2">2 passengers</option>
-                    <option value="3">3 passengers</option>
-                    <option value="4">4 passengers</option>
-                    <option value="5">5 passengers</option>
-                    <option value="6">6 passengers</option>
-                  </select>
-                </div>
+                <select
+                  id="hero-seats"
+                  name="seats"
+                  value={formData.seats}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10"
+                >
+                  <option value="1">1 seat</option>
+                  <option value="2">2 seats</option>
+                  <option value="3">3 seats</option>
+                  <option value="4">4 seats</option>
+                  <option value="5">5 seats</option>
+                  <option value="6">6 seats</option>
+                </select>
+              </div>
+
+              <div className="sm:col-span-2 lg:col-span-2">
+                <button
+                  type="submit"
+                  className={getButtonClassName({
+                    variant: "primary",
+                    size: "md",
+                    fullWidth: true,
+                    className: "h-[42px]",
+                  })}
+                >
+                  <Search size={16} />
+                  Search
+                </button>
               </div>
             </div>
-
-            <button
-              type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98]"
-            >
-              <Search size={18} />
-              Search Rides
-            </button>
           </form>
         </div>
       </div>

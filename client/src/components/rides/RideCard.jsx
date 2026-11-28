@@ -1,91 +1,109 @@
-import { CalendarDays, Clock3, MapPin, Users, Star } from "lucide-react";
+import { ArrowRight, Car } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { getButtonClassName } from "../common/buttonStyles";
 
 function RideCard({ ride }) {
   const navigate = useNavigate();
 
-  const driverName = ride?.driver?.name || "Driver";
+  const driverName = ride?.driver?.name || "Student Driver";
   const driverInitial = driverName.charAt(0).toUpperCase() || "D";
-  const driverRating = ride?.driver?.rating ?? "5.0";
+  const seats = Number(ride?.availableSeats ?? 0);
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-      <div className="p-5 sm:p-6">
-        {/* Driver + Seats */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-600">
-              {driverInitial}
-            </div>
+    <article
+      onClick={() => navigate(`/ride/${ride._id || ride.id}`)}
+      className="group cursor-pointer rounded-xl border border-stone-200 bg-white p-5 transition-colors duration-150 hover:border-navy/40"
+    >
+      {/* Top row: Date/time + Price */}
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+          <span className="font-semibold text-zinc-900 tabular-nums">
+            {ride.departureTime}
+          </span>
+          <span className="text-zinc-300">•</span>
+          <span className="text-zinc-600">{ride.date}</span>
+        </div>
 
-            <div>
-              <h3 className="font-semibold text-slate-900">{driverName}</h3>
+        <div className="text-right">
+          <span className="font-display text-xl font-bold text-zinc-900 tabular-nums">
+            ${ride.price}
+          </span>
+          <span className="ml-1 text-xs text-zinc-500">/ seat</span>
+        </div>
+      </div>
 
-              <div className="mt-1 flex items-center gap-1 text-sm text-slate-500">
-                <Star size={14} className="fill-current text-yellow-500" />
-                <span>{driverRating}</span>
-              </div>
-            </div>
+      {/* Route timeline */}
+      <div className="mt-4 flex items-stretch gap-3">
+        <div className="flex flex-col items-center py-1">
+          <span className="h-2.5 w-2.5 rounded-full border-2 border-navy bg-white" />
+          <span className="my-1 w-px flex-1 bg-stone-300" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-pine" />
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-2.5">
+          <div>
+            <p className="truncate font-display text-base font-semibold text-zinc-900">
+              {ride.from}
+            </p>
           </div>
+          <div>
+            <p className="truncate font-display text-base font-semibold text-zinc-900">
+              {ride.to}
+            </p>
+          </div>
+        </div>
 
-          <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-            {ride.availableSeats} seats left
+        <div className="self-center">
+          <span
+            className={`inline-flex items-center rounded-md px-2.5 py-1 text-xs font-medium tabular-nums ${
+              seats > 0
+                ? "bg-pine-soft text-pine"
+                : "bg-stone-100 text-zinc-500"
+            }`}
+          >
+            {seats > 0
+              ? `${seats} ${seats === 1 ? "seat" : "seats"} left`
+              : "Full"}
           </span>
         </div>
+      </div>
 
-        {/* Route */}
-        <div className="mt-6 rounded-xl bg-slate-50 p-4">
-          <div className="flex items-start gap-3">
-            <MapPin size={19} className="mt-0.5 shrink-0 text-blue-600" />
-
-            <div className="min-w-0">
-              <p className="text-sm text-slate-500">From</p>
-              <p className="font-semibold text-slate-900">{ride.from}</p>
-            </div>
+      {/* Footer: Driver + Vehicle + Action */}
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy-soft text-xs font-bold text-navy">
+            {driverInitial}
           </div>
 
-          <div className="ml-2.5 my-2 h-5 border-l border-dashed border-slate-300" />
-
-          <div className="flex items-start gap-3">
-            <MapPin size={19} className="mt-0.5 shrink-0 text-red-500" />
-
-            <div className="min-w-0">
-              <p className="text-sm text-slate-500">To</p>
-              <p className="font-semibold text-slate-900">{ride.to}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Ride Information */}
-        <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="flex items-center gap-2 text-sm text-slate-600">
-            <CalendarDays size={17} className="text-blue-600" />
-            <span>{ride.date}</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-sm text-slate-600">
-            <Clock3 size={17} className="text-blue-600" />
-            <span>{ride.departureTime}</span>
-          </div>
-
-          <div className="flex items-center gap-2 text-sm text-slate-600">
-            <Users size={17} className="text-blue-600" />
-            <span>{ride.availableSeats} available</span>
-          </div>
-
-          <div className="text-right">
-            <p className="text-xs text-slate-500">Per seat</p>
-            <p className="text-lg font-bold text-slate-900">${ride.price}</p>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-zinc-900">
+              {driverName}
+            </p>
+            {ride.vehicle ? (
+              <p className="flex items-center gap-1.5 truncate text-xs text-zinc-500">
+                <Car size={12} className="shrink-0 text-zinc-400" />
+                <span className="truncate">{ride.vehicle}</span>
+              </p>
+            ) : (
+              <p className="text-xs text-zinc-500">Verified student driver</p>
+            )}
           </div>
         </div>
 
-        {/* Action */}
         <button
           type="button"
-          onClick={() => navigate(`/ride/${ride._id || ride.id}`)}
-          className="mt-6 w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99]"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/ride/${ride._id || ride.id}`);
+          }}
+          className={getButtonClassName({
+            variant: "secondary",
+            size: "sm",
+            className: "shrink-0 group-hover:border-navy group-hover:text-navy",
+          })}
         >
           View Ride
+          <ArrowRight size={14} />
         </button>
       </div>
     </article>

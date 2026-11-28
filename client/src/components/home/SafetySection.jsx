@@ -1,49 +1,65 @@
-import { CheckCircle2, ShieldCheck } from "lucide-react";
+import campusRoadImg from "../../assets/campus-road.jpg";
 
-const safetyFeatures = [
-  "Verified driver and rider profiles",
-  "Transparent ride details",
-  "Ratings and reviews",
-  "Trip information available to both sides",
+const safetyPractices = [
+  {
+    label: "Driver approval required",
+    detail: "Drivers review and approve every passenger request before sharing seats.",
+  },
+  {
+    label: "Clear trip & vehicle info",
+    detail: "Vehicle make, model, departure time, and seat count are listed upfront.",
+  },
+  {
+    label: "Transparent in-person payment",
+    detail: "No online card fees or hidden platform charges—pay the agreed amount at drop-off.",
+  },
+  {
+    label: "Manageable trip status",
+    detail: "Drivers can track confirmed riders and mark trips completed or cancelled anytime.",
+  },
 ];
 
 function SafetySection() {
   return (
-    <section className="bg-slate-900 py-20 text-white">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8">
-        <div>
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600">
-            <ShieldCheck size={28} />
-          </div>
-
-          <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-blue-400">
-            Your safety matters
+    <section className="border-t border-stone-200 bg-navy py-16 text-white sm:py-20">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
+        <div className="lg:col-span-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-stone-300">
+            Community Standards
           </p>
 
-          <h2 className="mt-2 text-3xl font-bold sm:text-4xl">
-            Ride with confidence
+          <h2 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+            Travel with clarity before you get in the car.
           </h2>
 
-          <p className="mt-5 max-w-xl leading-7 text-slate-300">
-            UniVah is designed to help riders and drivers make informed
-            decisions before every trip.
+          <p className="mt-4 max-w-xl text-base leading-7 text-stone-200">
+            UniVah keeps every ride straightforward so drivers and passengers
+            know who they are traveling with, what vehicle to look for, and what
+            the trip costs.
           </p>
-        </div>
 
-        <div className="rounded-3xl border border-slate-700 bg-slate-800 p-6 sm:p-8">
-          <div className="space-y-5">
-            {safetyFeatures.map((feature) => (
-              <div key={feature} className="flex items-start gap-3">
-                <CheckCircle2
-                  size={21}
-                  className="mt-0.5 shrink-0 text-blue-400"
-                />
-
-                <p className="text-slate-200">
-                  {feature}
+          <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            {safetyPractices.map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-white/15 bg-white/5 p-4"
+              >
+                <p className="text-sm font-semibold text-white">{item.label}</p>
+                <p className="mt-1 text-xs leading-5 text-stone-300">
+                  {item.detail}
                 </p>
               </div>
             ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6">
+          <div className="overflow-hidden rounded-2xl border border-white/15">
+            <img
+              src={campusRoadImg}
+              alt="Tree-lined highway between North Louisiana campuses in morning sunlight"
+              className="aspect-[16/10] w-full object-cover"
+            />
           </div>
         </div>
       </div>

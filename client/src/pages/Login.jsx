@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Input from "../components/common/Input";
-
+import { getButtonClassName } from "../components/common/buttonStyles";
 import { API_URL } from "../config/api";
 
 function Login() {
@@ -30,16 +30,13 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `${API_URL}/api/auth/login`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(formData),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
 
       const data = await response.json();
 
@@ -47,44 +44,44 @@ function Login() {
         throw new Error(data.message);
       }
 
-      console.log("Login successful:", data);
-
       localStorage.setItem("token", data.token);
       setUser(data.user);
 
       navigate("/");
-    } catch (error) {
-      setError(error.message);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="flex min-h-[80vh] items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-slate-900">
-            Welcome Back
+    <main className="flex min-h-[80vh] items-center justify-center bg-paper px-4 py-12">
+      <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-7 sm:p-8">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            UniVah Ruston
+          </p>
+          <h1 className="mt-1.5 font-display text-2xl font-bold text-zinc-900">
+            Sign in to your account
           </h1>
-
-          <p className="mt-2 text-slate-500">
-            Login to continue with UniVah
+          <p className="mt-1.5 text-sm text-zinc-600">
+            Find seats, offer rides, and manage your trips.
           </p>
         </div>
 
         {error && (
-          <div className="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+          <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <Input
             label="Email"
             type="email"
             name="email"
-            placeholder="Enter your email"
+            placeholder="you@example.com"
             value={formData.email}
             onChange={handleChange}
             required
@@ -103,19 +100,24 @@ function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className={getButtonClassName({
+              variant: "primary",
+              size: "lg",
+              fullWidth: true,
+              className: "mt-2",
+            })}
           >
-            {loading ? "Logging in..." : "Login"}
+            {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
-          Don't have an account?{" "}
+        <p className="mt-6 border-t border-stone-200 pt-5 text-center text-sm text-zinc-600">
+          New to UniVah?{" "}
           <Link
             to="/register"
-            className="font-semibold text-blue-600 hover:text-blue-700"
+            className="font-semibold text-navy hover:text-navy-hover"
           >
-            Create one
+            Create an account
           </Link>
         </p>
       </div>

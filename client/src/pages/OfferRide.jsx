@@ -1,14 +1,9 @@
 import { useState } from "react";
-import {
-  CalendarDays,
-  Car,
-  Clock3,
-  DollarSign,
-  MapPin,
-  Users,
-} from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import RideMap from "../components/rides/RideMap";
+import { getButtonClassName } from "../components/common/buttonStyles";
+import { locations } from "../data/locations";
 import { API_URL } from "../config/api";
 
 function OfferRide() {
@@ -74,7 +69,7 @@ function OfferRide() {
     } catch (err) {
       console.error("Publish ride error:", err);
       setError(
-        err.message || "Something went wrong while publishing your ride.",
+        err.message || "Something went wrong while publishing your ride."
       );
     } finally {
       setLoading(false);
@@ -83,51 +78,61 @@ function OfferRide() {
 
   if (publishedRide) {
     return (
-      <main className="min-h-screen bg-slate-50 px-4 py-12">
-        <div className="mx-auto flex min-h-[70vh] max-w-xl items-center justify-center">
-          <div className="w-full rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm sm:p-10">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-              <Car size={38} className="text-green-600" />
-            </div>
+      <main className="min-h-[80vh] bg-paper px-4 py-14">
+        <div className="mx-auto max-w-lg rounded-xl border border-stone-200 bg-white p-8">
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-pine-soft text-pine">
+            <CheckCircle2 size={22} />
+          </div>
 
-            <h1 className="mt-6 text-3xl font-bold text-slate-900">
-              Ride Published!
-            </h1>
+          <h1 className="mt-5 font-display text-2xl font-bold text-zinc-900">
+            Your ride is published
+          </h1>
 
-            <p className="mx-auto mt-3 max-w-md leading-7 text-slate-500">
-              Your ride is now ready for passengers in the UniVah community.
+          <p className="mt-2 text-sm leading-6 text-zinc-600">
+            Students searching this route can now see your trip and request a
+            seat. You will approve each passenger before sharing pickup details.
+          </p>
+
+          <div className="mt-6 rounded-lg border border-stone-200 bg-paper p-4 text-sm">
+            <p className="font-display text-base font-bold text-zinc-900">
+              {publishedRide.from || formData.from} →{" "}
+              {publishedRide.to || formData.to}
             </p>
-
-            <div className="mt-7 rounded-2xl bg-slate-50 p-5 text-left">
-              <p className="font-semibold text-slate-900">
-                {publishedRide.from || formData.from} →{" "}
-                {publishedRide.to || formData.to}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {formData.date} • {formData.departureTime}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {formData.seats} available seats • ${formData.price} / seat
-              </p>
+            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-zinc-600 tabular-nums">
+              <span>{formData.date}</span>
+              <span>•</span>
+              <span>{formData.departureTime}</span>
+              <span>•</span>
+              <span>{formData.seats} seats</span>
+              <span>•</span>
+              <span className="font-semibold text-zinc-900">
+                ${formData.price} / seat
+              </span>
             </div>
+          </div>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to={`/manage-ride/${publishedRide._id}`}
-                className="flex-1 rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-800"
-              >
-                Manage This Ride
-              </Link>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <Link
+              to={`/manage-ride/${publishedRide._id}`}
+              className={getButtonClassName({
+                variant: "primary",
+                size: "md",
+                className: "flex-1",
+              })}
+            >
+              Manage This Ride
+            </Link>
 
-              <Link
-                to="/my-rides"
-                className="flex-1 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
-              >
-                My Rides
-              </Link>
-            </div>
+            <Link
+              to="/my-rides"
+              className={getButtonClassName({
+                variant: "secondary",
+                size: "md",
+                className: "flex-1",
+              })}
+            >
+              Go to My Rides
+            </Link>
           </div>
         </div>
       </main>
@@ -135,126 +140,87 @@ function OfferRide() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:py-12">
-      <div className="mx-auto max-w-4xl">
-        {/* Header */}
-        <div className="mb-8">
-          <p className="text-sm font-semibold text-blue-600">
-            DRIVE WITH UNIVAH
+    <main className="min-h-screen bg-paper px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-8 border-b border-stone-200 pb-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            Share Empty Seats
           </p>
-
-          <h1 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
+          <h1 className="mt-1.5 font-display text-3xl font-bold text-zinc-900">
             Offer a Ride
           </h1>
-
-          <p className="mt-3 max-w-2xl leading-7 text-slate-600">
-            Share your journey with people heading the same way and help make
-            travel around Ruston more convenient and affordable.
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600">
+            Post your upcoming trip so students heading the same direction can
+            split gas costs with you.
           </p>
         </div>
 
-        {/* Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
-        >
-          {/* Route */}
-          <section>
-            <h2 className="text-lg font-bold text-slate-900">Your Route</h2>
+        <datalist id="univah-locations">
+          {Object.values(locations).map((loc) => (
+            <option key={loc.name} value={loc.name} />
+          ))}
+        </datalist>
 
-            <div className="mt-5 grid gap-5 md:grid-cols-2">
-              {/* From */}
-              <div>
-                <label
-                  htmlFor="from"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Leaving from
-                </label>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Form Column */}
+          <form
+            onSubmit={handleSubmit}
+            className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8 lg:col-span-7"
+          >
+            {/* Route & Schedule */}
+            <section>
+              <h2 className="font-display text-base font-bold text-zinc-900">
+                1. Route &amp; Schedule
+              </h2>
 
-                <div className="relative">
-                  <MapPin
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-600"
-                  />
-
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="from"
+                    className="mb-1.5 block text-sm font-medium text-zinc-700"
+                  >
+                    Leaving from
+                  </label>
                   <input
                     id="from"
                     name="from"
                     type="text"
+                    list="univah-locations"
                     value={formData.from}
                     onChange={handleChange}
                     placeholder="e.g. Ruston, LA"
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-11 pr-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-navy focus:ring-2 focus:ring-navy/10"
                   />
                 </div>
-              </div>
 
-              {/* To */}
-              <div>
-                <label
-                  htmlFor="to"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Going to
-                </label>
-
-                <div className="relative">
-                  <MapPin
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-red-500"
-                  />
-
+                <div>
+                  <label
+                    htmlFor="to"
+                    className="mb-1.5 block text-sm font-medium text-zinc-700"
+                  >
+                    Going to
+                  </label>
                   <input
                     id="to"
                     name="to"
                     type="text"
+                    list="univah-locations"
                     value={formData.to}
                     onChange={handleChange}
                     placeholder="e.g. Monroe, LA"
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-11 pr-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-navy focus:ring-2 focus:ring-navy/10"
                   />
                 </div>
-              </div>
-            </div>
-          </section>
 
-          <section className="mt-8">
-            <h2 className="text-lg font-bold text-slate-900">Route Preview</h2>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Your route will appear here before you publish the ride.
-            </p>
-
-            <div className="mt-5">
-              <RideMap />
-            </div>
-          </section>
-
-          {/* Date & Time */}
-          <section className="mt-8">
-            <h2 className="text-lg font-bold text-slate-900">
-              When are you leaving?
-            </h2>
-
-            <div className="mt-5 grid gap-5 md:grid-cols-2">
-              {/* Date */}
-              <div>
-                <label
-                  htmlFor="date"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Date
-                </label>
-
-                <div className="relative">
-                  <CalendarDays
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-600"
-                  />
-
+                <div>
+                  <label
+                    htmlFor="date"
+                    className="mb-1.5 block text-sm font-medium text-zinc-700"
+                  >
+                    Departure date
+                  </label>
                   <input
                     id="date"
                     name="date"
@@ -262,26 +228,17 @@ function OfferRide() {
                     value={formData.date}
                     onChange={handleChange}
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-11 pr-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10"
                   />
                 </div>
-              </div>
 
-              {/* Time */}
-              <div>
-                <label
-                  htmlFor="departureTime"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Departure time
-                </label>
-
-                <div className="relative">
-                  <Clock3
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-600"
-                  />
-
+                <div>
+                  <label
+                    htmlFor="departureTime"
+                    className="mb-1.5 block text-sm font-medium text-zinc-700"
+                  >
+                    Departure time
+                  </label>
                   <input
                     id="departureTime"
                     name="departureTime"
@@ -289,39 +246,32 @@ function OfferRide() {
                     value={formData.departureTime}
                     onChange={handleChange}
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-11 pr-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10"
                   />
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* Seats & Price */}
-          <section className="mt-8">
-            <h2 className="text-lg font-bold text-slate-900">Ride Details</h2>
+            {/* Seats, Price & Vehicle */}
+            <section className="mt-8 border-t border-stone-200 pt-7">
+              <h2 className="font-display text-base font-bold text-zinc-900">
+                2. Seats, Price &amp; Vehicle
+              </h2>
 
-            <div className="mt-5 grid gap-5 md:grid-cols-2">
-              {/* Seats */}
-              <div>
-                <label
-                  htmlFor="seats"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Available seats
-                </label>
-
-                <div className="relative">
-                  <Users
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-600"
-                  />
-
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="seats"
+                    className="mb-1.5 block text-sm font-medium text-zinc-700"
+                  >
+                    Available seats
+                  </label>
                   <select
                     id="seats"
                     name="seats"
                     value={formData.seats}
                     onChange={handleChange}
-                    className="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-11 pr-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10"
                   >
                     <option value="1">1 seat</option>
                     <option value="2">2 seats</option>
@@ -331,110 +281,130 @@ function OfferRide() {
                     <option value="6">6 seats</option>
                   </select>
                 </div>
-              </div>
 
-              {/* Price */}
-              <div>
-                <label
-                  htmlFor="price"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Price per seat
-                </label>
+                <div>
+                  <label
+                    htmlFor="price"
+                    className="mb-1.5 block text-sm font-medium text-zinc-700"
+                  >
+                    Contribution per seat
+                  </label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-zinc-500">
+                      $
+                    </span>
+                    <input
+                      id="price"
+                      name="price"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={formData.price}
+                      onChange={handleChange}
+                      placeholder="15.00"
+                      required
+                      className="w-full rounded-lg border border-stone-300 bg-white py-2.5 pl-8 pr-3.5 text-sm text-zinc-900 tabular-nums outline-none transition placeholder:text-zinc-400 focus:border-navy focus:ring-2 focus:ring-navy/10"
+                    />
+                  </div>
+                </div>
 
-                <div className="relative">
-                  <DollarSign
-                    size={19}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-green-600"
-                  />
-
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="vehicle"
+                    className="mb-1.5 block text-sm font-medium text-zinc-700"
+                  >
+                    Vehicle make, model &amp; color
+                  </label>
                   <input
-                    id="price"
-                    name="price"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={formData.price}
+                    id="vehicle"
+                    name="vehicle"
+                    type="text"
+                    value={formData.vehicle}
                     onChange={handleChange}
-                    placeholder="15.00"
+                    placeholder="e.g. Silver Toyota Camry"
                     required
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-11 pr-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-navy focus:ring-2 focus:ring-navy/10"
                   />
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
 
-          {/* Vehicle */}
-          <section className="mt-8">
-            <h2 className="text-lg font-bold text-slate-900">Vehicle</h2>
-
-            <div className="mt-5">
+            {/* Notes */}
+            <section className="mt-8 border-t border-stone-200 pt-7">
               <label
-                htmlFor="vehicle"
-                className="mb-2 block text-sm font-semibold text-slate-700"
+                htmlFor="description"
+                className="block font-display text-base font-bold text-zinc-900"
               >
-                Vehicle information
+                3. Pickup notes <span className="font-normal text-zinc-400">(optional)</span>
               </label>
+              <p className="mt-1 text-xs text-zinc-500">
+                Mention luggage space, exact campus meetup spot, or drop-off flexibility.
+              </p>
 
-              <div className="relative">
-                <Car
-                  size={19}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-600"
-                />
+              <textarea
+                id="description"
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                rows="3"
+                placeholder="e.g. Leaving from Tolliver Hall parking lot. Room for one backpack or small duffel per rider."
+                className="mt-3 w-full resize-y rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-navy focus:ring-2 focus:ring-navy/10"
+              />
+            </section>
 
-                <input
-                  id="vehicle"
-                  name="vehicle"
-                  type="text"
-                  value={formData.vehicle}
-                  onChange={handleChange}
-                  placeholder="e.g. Toyota Camry, Black"
-                  required
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-11 pr-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
+            {error && (
+              <div className="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                {error}
               </div>
+            )}
+
+            <div className="mt-8 flex flex-col gap-3 border-t border-stone-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-zinc-500">
+                You review and accept every passenger request before sharing your trip.
+              </p>
+              <button
+                type="submit"
+                disabled={loading}
+                className={getButtonClassName({
+                  variant: "primary",
+                  size: "lg",
+                  className: "shrink-0",
+                })}
+              >
+                {loading ? "Publishing..." : "Publish Ride"}
+              </button>
             </div>
-          </section>
+          </form>
 
-          {/* Description */}
-          <section className="mt-8">
-            <h2 className="text-lg font-bold text-slate-900">
-              Additional information
-            </h2>
+          {/* Sticky Route Preview & Driver Guide */}
+          <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-5">
+            <div className="rounded-xl border border-stone-200 bg-white p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="font-display text-sm font-bold text-zinc-900">
+                  Route Preview
+                </h2>
+                <span className="text-xs text-zinc-500">Updates as you type</span>
+              </div>
 
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows="4"
-              placeholder="Tell passengers anything they should know about the ride..."
-              className="mt-5 w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </section>
-
-          {/* Error */}
-          {error && (
-            <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
-              {error}
+              <RideMap
+                pickup={formData.from || "Ruston, LA"}
+                destination={formData.to || "Monroe, LA"}
+                heightClass="h-64"
+              />
             </div>
-          )}
 
-          {/* Submit */}
-          <div className="mt-8 border-t border-slate-200 pt-6">
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {loading ? "Publishing Ride..." : "Publish Ride"}
-            </button>
-
-            <p className="mt-3 text-center text-xs text-slate-500">
-              You can manage your ride and passenger requests later.
-            </p>
-          </div>
-        </form>
+            <div className="rounded-xl border border-stone-200 bg-white p-5">
+              <h3 className="font-display text-sm font-bold text-zinc-900">
+                Before you publish
+              </h3>
+              <ul className="mt-3 space-y-2.5 text-xs leading-5 text-zinc-600">
+                <li>• Set a fair per-seat amount to split gas—riders pay in person at drop-off.</li>
+                <li>• Include your car color and model so riders can spot you easily at pickup.</li>
+                <li>• You can accept/decline passenger requests or cancel anytime from My Rides.</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
       </div>
     </main>
   );

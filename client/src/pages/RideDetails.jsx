@@ -1,30 +1,48 @@
 import { useEffect, useState } from "react";
-import { useRide } from "../context/RideContext";
-import { useAuth } from "../context/AuthContext";
-
-import { API_URL } from "../config/api";
-
 import {
   AlertTriangle,
   ArrowLeft,
-  CalendarDays,
+  Car,
   CheckCircle2,
-  Clock3,
-  MapPin,
-  MessageCircle,
+  Mail,
   ShieldCheck,
-  Star,
-  Users,
   X,
 } from "lucide-react";
-
 import { Link, useParams } from "react-router-dom";
+
+import { useRide } from "../context/RideContext";
+import { useAuth } from "../context/AuthContext";
+import { API_URL } from "../config/api";
 import RideMap from "../components/rides/RideMap";
+import { getButtonClassName } from "../components/common/buttonStyles";
+
+function formatTime(timeVal) {
+  if (!timeVal) return "Time TBD";
+  if (/^\d{1,2}:\d{2}$/.test(timeVal)) {
+    const d = new Date(`1970-01-01T${timeVal}`);
+    if (!isNaN(d.getTime())) {
+      return d.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    }
+  }
+  return timeVal;
+}
+
+function getStatusBadgeClasses(status) {
+  if (status === "Completed") {
+    return "bg-pine-soft text-pine border border-pine/20";
+  }
+  if (status === "Cancelled") {
+    return "bg-red-50 text-red-700 border border-red-200";
+  }
+  return "bg-navy-soft text-navy border border-navy/15";
+}
 
 function RideDetails() {
   const { id } = useParams();
   const { user } = useAuth();
-
   const { requestRide, loading: requestLoading } = useRide();
 
   const [ride, setRide] = useState(null);
@@ -40,17 +58,13 @@ function RideDetails() {
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
 
-  // Fetch ride details
   useEffect(() => {
     const fetchRide = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await fetch(
-          `${API_URL}/api/rides/${id}`
-        );
-
+        const response = await fetch(`${API_URL}/api/rides/${id}`);
         const data = await response.json();
 
         if (!response.ok) {
@@ -71,34 +85,26 @@ function RideDetails() {
     }
   }, [id]);
 
-  // Check if current user is the driver
   const isDriver = Boolean(
     user &&
-    ride?.driver &&
-    (user._id === ride.driver?._id ||
-     user._id === ride.driver ||
-     user.id === ride.driver?._id ||
-     user.id === ride.driver)
+      ride?.driver &&
+      (user._id === ride.driver?._id ||
+        user._id === ride.driver ||
+        user.id === ride.driver?._id ||
+        user.id === ride.driver)
   );
 
-  // Send real ride request
   const handleRequestRide = async () => {
     try {
       setRequestError("");
-
       await requestRide(ride);
-
       setRequestSent(true);
     } catch (err) {
       console.error("Ride request error:", err);
-
-      setRequestError(
-        err.message || "Unable to send ride request"
-      );
+      setRequestError(err.message || "Unable to send ride request");
     }
   };
 
-  // Driver Cancel Ride handler
   const handleCancelRide = async () => {
     try {
       setCancelLoading(true);
@@ -106,24 +112,20 @@ function RideDetails() {
       setActionSuccess("");
 
       const token = localStorage.getItem("token");
-
       if (!token) {
         throw new Error("Please log in to cancel this ride.");
       }
 
-      const response = await fetch(
-        `${API_URL}/api/rides/${id}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            status: "Cancelled",
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/rides/${id}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          status: "Cancelled",
+        }),
+      });
 
       const data = await response.json();
 
@@ -137,7 +139,7 @@ function RideDetails() {
         setRide((prev) => (prev ? { ...prev, status: "Cancelled" } : prev));
       }
 
-      setActionSuccess("Ride successfully cancelled!");
+      setActionSuccess("Ride successfully cancelled.");
       setShowCancelModal(false);
     } catch (err) {
       console.error("Cancel ride error:", err);
@@ -147,14 +149,12 @@ function RideDetails() {
     }
   };
 
-  // Loading state
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <main className="flex min-h-[75vh] items-center justify-center bg-paper px-4">
         <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
-
-          <p className="mt-4 font-medium text-slate-600">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-stone-300 border-t-navy" />
+          <p className="mt-3 text-sm font-medium text-zinc-600">
             Loading ride details...
           </p>
         </div>
@@ -162,26 +162,21 @@ function RideDetails() {
     );
   }
 
-  // Error state
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-            <MapPin size={26} className="text-red-600" />
-          </div>
-
-          <h1 className="mt-5 text-2xl font-bold text-slate-900">
-            Ride Not Found
+      <main className="flex min-h-[75vh] items-center justify-center bg-paper px-4">
+        <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-8 text-center">
+          <h1 className="font-display text-2xl font-bold text-zinc-900">
+            Ride not found
           </h1>
-
-          <p className="mt-2 text-sm leading-6 text-slate-500">
-            {error}
-          </p>
-
+          <p className="mt-2 text-sm leading-6 text-zinc-600">{error}</p>
           <Link
             to="/find-ride"
-            className="mt-6 inline-flex rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+            className={getButtonClassName({
+              variant: "primary",
+              size: "md",
+              className: "mt-6",
+            })}
           >
             Back to Find a Ride
           </Link>
@@ -190,56 +185,39 @@ function RideDetails() {
     );
   }
 
-  if (!ride) {
-    return null;
-  }
+  if (!ride) return null;
 
-  const driverName = ride.driver?.name || "Driver";
-  const driverInitial =
-    driverName.charAt(0).toUpperCase() || "D";
-
+  const driverName = ride.driver?.name || "Student Driver";
+  const driverInitial = driverName.charAt(0).toUpperCase() || "D";
   const formattedDate = ride.date
     ? new Date(ride.date).toLocaleDateString("en-US", {
-        month: "long",
+        weekday: "short",
+        month: "short",
         day: "numeric",
         year: "numeric",
       })
     : "Date unavailable";
-
-  const getStatusBadgeClasses = (status) => {
-    if (status === "Completed") {
-      return "bg-emerald-50 text-emerald-700 border border-emerald-200";
-    }
-    if (status === "Cancelled") {
-      return "bg-red-50 text-red-700 border border-red-200";
-    }
-    return "bg-blue-50 text-blue-700 border border-blue-200";
-  };
+  const formattedTime = formatTime(ride.departureTime);
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
-      <div className="mx-auto max-w-4xl">
-
-        {/* Back */}
+    <main className="min-h-screen bg-paper px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <div className="mx-auto max-w-6xl">
         <Link
           to={isDriver ? "/my-rides" : "/find-ride"}
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-blue-600"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-600 transition-colors hover:text-navy"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={16} />
           {isDriver ? "Back to My Rides" : "Back to Find a Ride"}
         </Link>
 
-        {/* Action Error / Success alerts */}
         {actionError && (
-          <div className="mb-6 flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm">
-            <div className="flex items-center gap-2">
-              <X size={18} className="text-red-600" />
-              <span>{actionError}</span>
-            </div>
+          <div className="mb-6 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <span>{actionError}</span>
             <button
               type="button"
               onClick={() => setActionError("")}
               className="text-red-500 hover:text-red-700"
+              aria-label="Dismiss error"
             >
               <X size={16} />
             </button>
@@ -247,350 +225,253 @@ function RideDetails() {
         )}
 
         {actionSuccess && (
-          <div className="mb-6 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700 shadow-sm">
+          <div className="mb-6 flex items-center justify-between rounded-xl border border-pine/25 bg-pine-soft px-4 py-3 text-sm text-pine">
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={18} className="text-emerald-600" />
+              <CheckCircle2 size={16} />
               <span>{actionSuccess}</span>
             </div>
             <button
               type="button"
               onClick={() => setActionSuccess("")}
-              className="text-emerald-500 hover:text-emerald-700"
+              className="text-pine hover:opacity-75"
+              aria-label="Dismiss message"
             >
               <X size={16} />
             </button>
           </div>
         )}
 
-        {/* Main Card */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-
-          {/* Header */}
-          <div className="border-b border-slate-200 p-6 sm:p-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <p className="text-sm font-medium text-blue-600">
-                    Ride Details
-                  </p>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadgeClasses(
-                      ride.status,
-                    )}`}
-                  >
-                    {ride.status || "Published"}
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Left Column: Route, Map, Driver & Vehicle */}
+          <div className="space-y-6 lg:col-span-7">
+            {/* Route Header Card */}
+            <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-600 tabular-nums">
+                  <span className="font-semibold text-zinc-900">
+                    {formattedDate}
                   </span>
+                  <span className="text-zinc-300">•</span>
+                  <span>{formattedTime}</span>
                 </div>
 
-                <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
-                  {ride.from} → {ride.to}
-                </h1>
+                <span
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold ${getStatusBadgeClasses(
+                    ride.status
+                  )}`}
+                >
+                  {ride.status || "Published"}
+                </span>
               </div>
 
-              <div className="rounded-2xl bg-blue-50 px-5 py-3 text-center">
-                <p className="text-xs font-medium text-slate-500">
-                  Price per seat
-                </p>
+              <div className="mt-6 flex items-stretch gap-3.5">
+                <div className="flex flex-col items-center py-1.5">
+                  <span className="h-3 w-3 rounded-full border-2 border-navy bg-white" />
+                  <span className="my-1.5 w-px flex-1 bg-stone-300" />
+                  <span className="h-3 w-3 rounded-xs bg-pine" />
+                </div>
 
-                <p className="text-2xl font-bold text-blue-600">
-                  ${ride.price}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="p-6 sm:p-8">
-
-            {/* Driver */}
-            <section>
-              <h2 className="text-lg font-bold text-slate-900">
-                Your Driver
-              </h2>
-
-              <div className="mt-4 flex items-center justify-between gap-4 rounded-2xl bg-slate-50 p-4">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-600">
-                    {driverInitial}
+                <div className="space-y-5">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                      Pickup
+                    </p>
+                    <h1 className="mt-0.5 font-display text-xl font-bold text-zinc-900 sm:text-2xl">
+                      {ride.from}
+                    </h1>
                   </div>
 
                   <div>
-                    <h3 className="font-semibold text-slate-900">
-                      {driverName} {isDriver && "(You)"}
-                    </h3>
-
-                    <div className="mt-1 flex items-center gap-2 text-sm text-slate-500">
-                      <Star
-                        size={15}
-                        className="fill-current text-yellow-500"
-                      />
-
-                      <span>5.0</span>
-                    </div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                      Destination
+                    </p>
+                    <p className="mt-0.5 font-display text-xl font-bold text-zinc-900 sm:text-2xl">
+                      {ride.to}
+                    </p>
                   </div>
-                </div>
-
-                {!isDriver && (
-                  <button
-                    type="button"
-                    className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-600 sm:flex"
-                  >
-                    <MessageCircle size={17} />
-                    Message
-                  </button>
-                )}
-              </div>
-            </section>
-
-            {/* Journey */}
-            <section className="mt-8">
-              <h2 className="text-lg font-bold text-slate-900">
-                Journey
-              </h2>
-
-              <div className="mt-4 rounded-2xl border border-slate-200 p-5">
-                <div className="flex gap-4">
-
-                  <div className="flex flex-col items-center">
-                    <MapPin size={20} className="text-blue-600" />
-
-                    <div className="my-2 h-12 border-l border-dashed border-slate-300" />
-
-                    <MapPin size={20} className="text-red-500" />
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between gap-8">
-                    <div>
-                      <p className="text-xs font-medium text-slate-500">
-                        PICKUP
-                      </p>
-
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {ride.from}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-medium text-slate-500">
-                        DESTINATION
-                      </p>
-
-                      <p className="mt-1 font-semibold text-slate-900">
-                        {ride.to}
-                      </p>
-                    </div>
-                  </div>
-
                 </div>
               </div>
             </section>
 
             {/* Route Map */}
-            <section className="mt-8">
-              <div className="mb-4">
-                <h2 className="text-lg font-bold text-slate-900">
-                  Route Map
-                </h2>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  View the journey from pickup to destination.
-                </p>
-              </div>
+            <section className="rounded-xl border border-stone-200 bg-white p-5 sm:p-6">
+              <h2 className="font-display text-base font-bold text-zinc-900">
+                Route Preview
+              </h2>
+              <p className="mt-1 mb-4 text-xs text-zinc-500">
+                Corridor between {ride.from} and {ride.to}
+              </p>
 
               <RideMap
-                pickup={{
-                  name: ride.from,
-                  position: [32.5232, -92.6379],
-                }}
-                destination={{
-                  name: ride.to,
-                  position: [32.5093, -92.1193],
-                }}
+                pickup={ride.from}
+                destination={ride.to}
+                heightClass="h-72"
               />
             </section>
 
-            {/* Ride Information */}
-            <section className="mt-8">
-              <h2 className="text-lg font-bold text-slate-900">
-                Ride Information
+            {/* Driver & Trip Notes */}
+            <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-7">
+              <h2 className="font-display text-base font-bold text-zinc-900">
+                Driver &amp; Vehicle
               </h2>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-
-                <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-                  <CalendarDays
-                    size={20}
-                    className="text-blue-600"
-                  />
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-stone-200 bg-paper p-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-navy text-base font-bold text-white">
+                    {driverInitial}
+                  </div>
 
                   <div>
-                    <p className="text-xs text-slate-500">
-                      Date
+                    <p className="font-display text-base font-bold text-zinc-900">
+                      {driverName} {isDriver && "(You)"}
                     </p>
-
-                    <p className="font-semibold text-slate-900">
-                      {formattedDate}
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-600">
+                      <ShieldCheck size={13} className="text-pine" />
+                      Verified UniVah student member
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-                  <Clock3
-                    size={20}
-                    className="text-blue-600"
-                  />
-
-                  <div>
-                    <p className="text-xs text-slate-500">
-                      Departure
-                    </p>
-
-                    <p className="font-semibold text-slate-900">
-                      {ride.departureTime}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-                  <Users
-                    size={20}
-                    className="text-blue-600"
-                  />
-
-                  <div>
-                    <p className="text-xs text-slate-500">
-                      Available Seats
-                    </p>
-
-                    <p className="font-semibold text-slate-900">
-                      {ride.availableSeats} seats
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-                  <ShieldCheck
-                    size={20}
-                    className="text-green-600"
-                  />
-
-                  <div>
-                    <p className="text-xs text-slate-500">
-                      Vehicle
-                    </p>
-
-                    <p className="font-semibold text-slate-900">
-                      {ride.vehicle}
-                    </p>
-                  </div>
-                </div>
-
+                {!isDriver && ride.driver?.email && (
+                  <a
+                    href={`mailto:${ride.driver.email}`}
+                    className={getButtonClassName({
+                      variant: "secondary",
+                      size: "sm",
+                    })}
+                  >
+                    <Mail size={14} />
+                    Email Driver
+                  </a>
+                )}
               </div>
-            </section>
 
-            {/* Payment */}
-            <section className="mt-8">
-              <h2 className="text-lg font-bold text-slate-900">
-                Payment
-              </h2>
-
-              <div className="mt-4 flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="mt-5 grid gap-4 border-t border-stone-100 pt-5 sm:grid-cols-2">
                 <div>
-                  <p className="text-sm text-slate-500">
-                    Payment Method
-                  </p>
-
-                  <p className="mt-1 font-semibold text-slate-900">
-                    Cash on Delivery
-                  </p>
-
-                  <p className="mt-1 text-xs text-slate-500">
-                    Pay the driver when your ride is completed.
+                  <p className="text-xs font-medium text-zinc-500">Vehicle</p>
+                  <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-zinc-900">
+                    <Car size={15} className="text-zinc-400" />
+                    {ride.vehicle}
                   </p>
                 </div>
 
-                <div className="text-right">
-                  <p className="text-xs text-slate-500">
-                    Amount
+                <div>
+                  <p className="text-xs font-medium text-zinc-500">
+                    Seats Remaining
                   </p>
-
-                  <p className="text-xl font-bold text-blue-600">
-                    ${ride.price}
+                  <p className="mt-1 text-sm font-semibold text-zinc-900 tabular-nums">
+                    {ride.availableSeats}{" "}
+                    {ride.availableSeats === 1 ? "seat" : "seats"} available
                   </p>
                 </div>
               </div>
+
+              <div className="mt-5 border-t border-stone-100 pt-5">
+                <p className="text-xs font-medium text-zinc-500">
+                  Driver Notes
+                </p>
+                <p className="mt-1.5 text-sm leading-6 text-zinc-700">
+                  {ride.description ||
+                    "No extra pickup notes provided by the driver."}
+                </p>
+              </div>
             </section>
+          </div>
 
-            {/* Description */}
-            <section className="mt-8">
-              <h2 className="text-lg font-bold text-slate-900">
-                About This Ride
-              </h2>
+          {/* Right Column: Sticky Price & Action Card */}
+          <aside className="lg:sticky lg:top-24 lg:col-span-5">
+            <div className="rounded-xl border border-stone-200 bg-white p-6">
+              <div className="flex items-baseline justify-between border-b border-stone-200 pb-5">
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                    Contribution
+                  </p>
+                  <p className="mt-1 font-display text-3xl font-bold text-zinc-900 tabular-nums">
+                    ${ride.price}
+                    <span className="ml-1.5 text-sm font-normal text-zinc-500">
+                      per seat
+                    </span>
+                  </p>
+                </div>
 
-              <p className="mt-3 leading-7 text-slate-600">
-                {ride.description ||
-                  "The driver has not added a description for this ride."}
-              </p>
-            </section>
+                <span
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold tabular-nums ${
+                    ride.availableSeats > 0
+                      ? "bg-pine-soft text-pine"
+                      : "bg-stone-100 text-zinc-500"
+                  }`}
+                >
+                  {ride.availableSeats > 0
+                    ? `${ride.availableSeats} open`
+                    : "Full"}
+                </span>
+              </div>
 
-            {/* Action Section */}
-            <div className="mt-8 border-t border-slate-200 pt-6">
-              {isDriver ? (
-                /* Driver Actions */
-                ride.status === "Published" ? (
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm text-slate-500">Driver Controls</p>
-                      <p className="text-base font-semibold text-slate-900">
-                        Manage or Cancel this published ride
-                      </p>
-                    </div>
+              <dl className="mt-5 space-y-3 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500">Date</dt>
+                  <dd className="font-medium text-zinc-900">{formattedDate}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500">Departure</dt>
+                  <dd className="font-medium text-zinc-900 tabular-nums">
+                    {formattedTime}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500">Payment</dt>
+                  <dd className="font-medium text-zinc-900">
+                    Cash / In-person at arrival
+                  </dd>
+                </div>
+              </dl>
 
-                    <div className="flex flex-wrap items-center gap-3">
+              <div className="mt-6 border-t border-stone-200 pt-5">
+                {isDriver ? (
+                  ride.status === "Published" ? (
+                    <div className="space-y-2.5">
                       <Link
                         to={`/manage-ride/${ride._id}`}
-                        className="rounded-xl bg-slate-900 px-6 py-3.5 text-center font-semibold text-white transition hover:bg-slate-800"
+                        className={getButtonClassName({
+                          variant: "primary",
+                          size: "lg",
+                          fullWidth: true,
+                        })}
                       >
-                        Manage Ride
+                        Manage Passenger Requests
                       </Link>
 
                       <button
                         type="button"
                         onClick={() => setShowCancelModal(true)}
                         disabled={cancelLoading}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-6 py-3.5 text-center font-semibold text-red-600 shadow-sm transition hover:bg-red-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                        className={getButtonClassName({
+                          variant: "danger",
+                          size: "md",
+                          fullWidth: true,
+                        })}
                       >
-                        <X size={18} />
-                        {cancelLoading ? "Cancelling..." : "Cancel Ride"}
+                        {cancelLoading ? "Cancelling..." : "Cancel This Ride"}
                       </button>
                     </div>
-                  </div>
-                ) : ride.status === "Cancelled" ? (
-                  <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center">
-                    <p className="font-semibold text-red-800">
-                      This ride has been cancelled
-                    </p>
-                    <p className="mt-1 text-sm text-red-600">
-                      No passengers can join this ride.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center">
-                    <p className="font-semibold text-emerald-800">
-                      This ride is marked as completed
-                    </p>
-                  </div>
-                )
-              ) : (
-                /* Passenger Actions */
-                ride.status === "Published" ? (
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-sm text-slate-500">Your seat</p>
-                      <p className="text-2xl font-bold text-slate-900">
-                        ${ride.price}
+                  ) : ride.status === "Cancelled" ? (
+                    <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
+                      <p className="text-sm font-semibold text-red-800">
+                        This ride has been cancelled
+                      </p>
+                      <p className="mt-1 text-xs text-red-700">
+                        No new passengers can join this trip.
                       </p>
                     </div>
-
+                  ) : (
+                    <div className="rounded-lg border border-pine/20 bg-pine-soft p-4 text-center">
+                      <p className="text-sm font-semibold text-pine">
+                        This ride is marked as completed
+                      </p>
+                    </div>
+                  )
+                ) : ride.status === "Published" ? (
+                  <div>
                     <button
                       type="button"
                       onClick={() => {
@@ -599,61 +480,64 @@ function RideDetails() {
                         setShowRequestModal(true);
                       }}
                       disabled={ride.availableSeats <= 0}
-                      className="rounded-xl bg-blue-600 px-8 py-3.5 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-300"
+                      className={getButtonClassName({
+                        variant: "primary",
+                        size: "lg",
+                        fullWidth: true,
+                      })}
                     >
                       {ride.availableSeats > 0
-                        ? "Request to Join"
+                        ? "Request to Join Ride"
                         : "No Seats Available"}
                     </button>
+                    <p className="mt-2.5 text-center text-xs text-zinc-500">
+                      Your request goes directly to {driverName} for approval.
+                    </p>
                   </div>
                 ) : ride.status === "Cancelled" ? (
-                  <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center">
-                    <p className="font-semibold text-red-800">
-                      This ride has been cancelled by the driver
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-center">
+                    <p className="text-sm font-semibold text-red-800">
+                      Cancelled by driver
                     </p>
-                    <p className="mt-1 text-sm text-red-600">
-                      Joining requests are closed for this ride.
+                    <p className="mt-1 text-xs text-red-700">
+                      Seat requests are closed for this trip.
                     </p>
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center">
-                    <p className="font-semibold text-emerald-800">
+                  <div className="rounded-lg border border-pine/20 bg-pine-soft p-4 text-center">
+                    <p className="text-sm font-semibold text-pine">
                       This ride has already been completed
                     </p>
                   </div>
-                )
-              )}
+                )}
+              </div>
             </div>
-
-          </div>
+          </aside>
         </div>
       </div>
 
       {/* Cancel Confirmation Modal */}
       {showCancelModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
-              <AlertTriangle size={28} />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 px-4">
+          <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-6 shadow-xl">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-700">
+              <AlertTriangle size={22} />
             </div>
 
-            <div className="mt-4 text-center">
-              <h2 className="text-xl font-bold text-slate-900">
-                Cancel this ride?
-              </h2>
+            <h2 className="mt-4 font-display text-xl font-bold text-zinc-900">
+              Cancel this ride?
+            </h2>
 
-              <p className="mt-2 text-sm leading-6 text-slate-500">
-                Are you sure you want to cancel the ride from{" "}
-                <span className="font-semibold text-slate-700">{ride.from}</span>{" "}
-                to{" "}
-                <span className="font-semibold text-slate-700">{ride.to}</span>?
-                This action cannot be undone.
-              </p>
-            </div>
+            <p className="mt-2 text-sm leading-6 text-zinc-600">
+              Are you sure you want to cancel your trip from{" "}
+              <span className="font-semibold text-zinc-900">{ride.from}</span>{" "}
+              to <span className="font-semibold text-zinc-900">{ride.to}</span>
+              ? This action cannot be undone.
+            </p>
 
             {actionError && (
-              <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3">
-                <p className="text-sm font-medium text-red-700">{actionError}</p>
+              <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {actionError}
               </div>
             )}
 
@@ -665,7 +549,11 @@ function RideDetails() {
                   setActionError("");
                 }}
                 disabled={cancelLoading}
-                className="flex-1 rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                className={getButtonClassName({
+                  variant: "secondary",
+                  size: "md",
+                  className: "flex-1",
+                })}
               >
                 Keep Ride
               </button>
@@ -674,7 +562,11 @@ function RideDetails() {
                 type="button"
                 onClick={handleCancelRide}
                 disabled={cancelLoading}
-                className="flex-1 rounded-xl bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 disabled:bg-red-400"
+                className={getButtonClassName({
+                  variant: "dangerSolid",
+                  size: "md",
+                  className: "flex-1",
+                })}
               >
                 {cancelLoading ? "Cancelling..." : "Cancel Ride"}
               </button>
@@ -685,51 +577,41 @@ function RideDetails() {
 
       {/* Request Modal */}
       {showRequestModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4">
-
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/50 px-4">
+          <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-6 shadow-xl">
             {!requestSent ? (
               <>
-                <div className="mb-6">
-                  <h2 className="text-2xl font-bold text-slate-900">
-                    Request to Join?
-                  </h2>
+                <h2 className="font-display text-xl font-bold text-zinc-900">
+                  Confirm seat request
+                </h2>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-500">
-                    Your request will be sent to{" "}
-                    <span className="font-semibold text-slate-700">
-                      {driverName}
-                    </span>
-                    .
-                  </p>
-                </div>
+                <p className="mt-1.5 text-sm text-zinc-600">
+                  Your request will be sent to{" "}
+                  <span className="font-semibold text-zinc-900">
+                    {driverName}
+                  </span>
+                  .
+                </p>
 
-                <div className="rounded-2xl bg-slate-50 p-4">
-                  <p className="font-semibold text-slate-900">
+                <div className="mt-5 rounded-lg border border-stone-200 bg-paper p-4 text-sm">
+                  <p className="font-display font-bold text-zinc-900">
                     {ride.from} → {ride.to}
                   </p>
-
-                  <p className="mt-1 text-sm text-slate-500">
-                    {formattedDate} • {ride.departureTime}
+                  <p className="mt-1 text-zinc-600 tabular-nums">
+                    {formattedDate} • {formattedTime}
                   </p>
-
-                  <p className="mt-3 text-lg font-bold text-slate-900">
-                    ${ride.price} / seat
+                  <p className="mt-2 font-semibold text-zinc-900 tabular-nums">
+                    ${ride.price} per seat (pay in person)
                   </p>
                 </div>
 
-                {/* Backend Error */}
                 {requestError && (
-                  <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3">
-                    <p className="text-sm font-medium text-red-700">
-                      {requestError}
-                    </p>
+                  <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700">
+                    {requestError}
                   </div>
                 )}
 
                 <div className="mt-6 flex gap-3">
-
                   <button
                     type="button"
                     onClick={() => {
@@ -737,7 +619,11 @@ function RideDetails() {
                       setRequestError("");
                     }}
                     disabled={requestLoading}
-                    className="flex-1 rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className={getButtonClassName({
+                      variant: "secondary",
+                      size: "md",
+                      className: "flex-1",
+                    })}
                   >
                     Cancel
                   </button>
@@ -746,72 +632,65 @@ function RideDetails() {
                     type="button"
                     onClick={handleRequestRide}
                     disabled={requestLoading}
-                    className="flex-1 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400"
+                    className={getButtonClassName({
+                      variant: "primary",
+                      size: "md",
+                      className: "flex-1",
+                    })}
                   >
-                    {requestLoading
-                      ? "Sending..."
-                      : "Send Request"}
+                    {requestLoading ? "Sending..." : "Send Request"}
                   </button>
-
                 </div>
               </>
             ) : (
-              <div className="text-center">
-
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                  <ShieldCheck
-                    size={32}
-                    className="text-green-600"
-                  />
+              <div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-pine-soft text-pine">
+                  <CheckCircle2 size={22} />
                 </div>
 
-                <h2 className="mt-5 text-2xl font-bold text-slate-900">
-                  Request Sent
+                <h2 className="mt-4 font-display text-xl font-bold text-zinc-900">
+                  Request sent
                 </h2>
 
-                <div className="mt-5 rounded-2xl border border-yellow-200 bg-yellow-50 p-4 text-left">
-                  <p className="text-sm font-semibold text-yellow-800">
-                    Ride Status
-                  </p>
+                <p className="mt-2 text-sm leading-6 text-zinc-600">
+                  {driverName} will review your request. You can check your
+                  request status anytime in{" "}
+                  <span className="font-medium text-zinc-900">My Rides</span>.
+                </p>
 
-                  <p className="mt-1 text-sm text-yellow-700">
-                    Your request is pending. The driver will
-                    review and respond to your request.
+                <div className="mt-4 rounded-lg border border-stone-200 bg-paper p-3.5 text-sm">
+                  <p className="font-medium text-zinc-900">
+                    Status: Pending driver approval
+                  </p>
+                  <p className="mt-0.5 text-xs text-zinc-600">
+                    Payment: ${ride.price} in person upon arrival
                   </p>
                 </div>
 
-                <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left">
-                  <p className="text-sm font-semibold text-slate-700">
-                    Payment
-                  </p>
-
-                  <p className="mt-1 text-sm text-slate-600">
-                    Cash on Delivery — ${ride.price}
-                  </p>
+                <div className="mt-6 flex gap-3">
+                  <Link
+                    to="/my-rides"
+                    className={getButtonClassName({
+                      variant: "primary",
+                      size: "md",
+                      className: "flex-1",
+                    })}
+                  >
+                    View My Rides
+                  </Link>
+                  <Link
+                    to="/find-ride"
+                    className={getButtonClassName({
+                      variant: "secondary",
+                      size: "md",
+                      className: "flex-1",
+                    })}
+                  >
+                    Back to Search
+                  </Link>
                 </div>
-
-                <p className="mt-3 leading-6 text-slate-500">
-                  Your request has been sent to{" "}
-                  <span className="font-semibold text-slate-700">
-                    {driverName}
-                  </span>
-                  .
-                </p>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  You'll be notified when the driver responds.
-                </p>
-
-                <Link
-                  to="/find-ride"
-                  className="mt-7 block w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
-                >
-                  Back to Find a Ride
-                </Link>
-
               </div>
             )}
-
           </div>
         </div>
       )}

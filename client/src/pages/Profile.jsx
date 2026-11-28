@@ -1,22 +1,19 @@
 import { useState } from "react";
 import {
-  User,
-  Mail,
-  Phone,
-  Shield,
-  Car,
-  MapPin,
-  Star,
-  Calendar,
-  Sparkles,
   ArrowRight,
+  Calendar,
+  Car,
   CheckCircle2,
-  Settings,
   LogOut,
-  Award,
+  Mail,
+  MapPin,
+  Phone,
+  Search,
+  ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { getButtonClassName } from "../components/common/buttonStyles";
 
 function Profile() {
   const { user, logout } = useAuth();
@@ -25,391 +22,344 @@ function Profile() {
   const isDriver = user?.role?.toLowerCase() === "driver";
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-10 sm:py-14">
+    <main className="min-h-screen bg-paper px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-5xl">
-        {/* Profile Banner & Header */}
-        <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          {/* Cover gradient */}
-          <div className="h-32 bg-linear-to-r from-blue-600 via-indigo-600 to-cyan-500 sm:h-40" />
+        {/* Profile Header Card */}
+        <section className="rounded-xl border border-stone-200 bg-white p-6 sm:p-8">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-navy font-display text-2xl font-bold text-white sm:h-20 sm:w-20">
+                {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
+              </div>
 
-          {/* User info header */}
-          <div className="relative px-6 pb-6 pt-0 sm:px-8 sm:pb-8">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                {/* Avatar */}
-                <div className="-mt-16 flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-white bg-blue-600 text-3xl font-bold text-white shadow-lg sm:-mt-20 sm:h-28 sm:w-28 sm:text-4xl">
-                  {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="font-display text-2xl font-bold text-zinc-900">
+                    {user?.name || "Student User"}
+                  </h1>
+
+                  <span
+                    className={`inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                      isDriver
+                        ? "bg-pine-soft text-pine"
+                        : "bg-navy-soft text-navy"
+                    }`}
+                  >
+                    {user?.role || "Passenger"}
+                  </span>
                 </div>
 
-                {/* Name & Role */}
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-                      {user?.name || "Student User"}
-                    </h1>
+                <p className="mt-1 text-sm text-zinc-600">
+                  {user?.email} • Ruston, LA
+                </p>
 
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                        isDriver
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-blue-50 text-blue-700 border border-blue-200"
-                      }`}
-                    >
-                      {isDriver ? <Car size={13} /> : <User size={13} />}
-                      {user?.role || "Passenger"}
-                    </span>
+                <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-pine">
+                  <CheckCircle2 size={13} />
+                  Verified student account
+                </p>
+              </div>
+            </div>
 
-                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                      <CheckCircle2 size={12} className="text-green-600" />
-                      Verified
-                    </span>
-                  </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {isDriver ? (
+                <Link
+                  to="/offer-ride"
+                  className={getButtonClassName({
+                    variant: "primary",
+                    size: "sm",
+                  })}
+                >
+                  <Car size={15} />
+                  Offer a Ride
+                </Link>
+              ) : (
+                <Link
+                  to="/find-ride"
+                  className={getButtonClassName({
+                    variant: "primary",
+                    size: "sm",
+                  })}
+                >
+                  <Search size={15} />
+                  Find a Ride
+                </Link>
+              )}
 
-                  <p className="text-sm text-slate-500">
-                    {user?.email} • Ruston, LA
+              <button
+                type="button"
+                onClick={logout}
+                className={getButtonClassName({
+                  variant: "danger",
+                  size: "sm",
+                })}
+              >
+                <LogOut size={15} />
+                Sign Out
+              </button>
+            </div>
+          </div>
+
+          {/* Navigation Tabs */}
+          <div className="mt-7 flex gap-6 border-b border-stone-200">
+            <button
+              type="button"
+              onClick={() => setActiveTab("overview")}
+              className={`border-b-2 pb-3 text-sm font-semibold transition-colors ${
+                activeTab === "overview"
+                  ? "border-navy text-navy"
+                  : "border-transparent text-zinc-500 hover:text-zinc-900"
+              }`}
+            >
+              Overview
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("account")}
+              className={`border-b-2 pb-3 text-sm font-semibold transition-colors ${
+                activeTab === "account"
+                  ? "border-navy text-navy"
+                  : "border-transparent text-zinc-500 hover:text-zinc-900"
+              }`}
+            >
+              Account Details
+            </button>
+          </div>
+        </section>
+
+        {activeTab === "overview" && (
+          <div className="mt-6 grid gap-6 lg:grid-cols-12">
+            {/* Left: Activity & Quick Links */}
+            <div className="space-y-6 lg:col-span-8">
+              {/* Summary Strip */}
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-xl border border-stone-200 bg-white p-5">
+                  <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                    {isDriver ? "Rides Published" : "Rides Taken"}
+                  </p>
+                  <p className="mt-2 font-display text-2xl font-bold text-zinc-900 tabular-nums">
+                    {isDriver
+                      ? user?.stats?.ridesPublished ?? 0
+                      : user?.stats?.ridesTaken ?? 0}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-stone-200 bg-white p-5">
+                  <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                    Community Rating
+                  </p>
+                  <p className="mt-2 font-display text-2xl font-bold text-zinc-900 tabular-nums">
+                    {user?.stats?.rating ? `${user.stats.rating} / 5` : "New"}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-stone-200 bg-white p-5">
+                  <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                    {isDriver ? "Passengers" : "Trips Shared"}
+                  </p>
+                  <p className="mt-2 font-display text-2xl font-bold text-zinc-900 tabular-nums">
+                    {isDriver
+                      ? user?.stats?.passengers ?? 0
+                      : user?.stats?.ridesTaken ?? 0}
                   </p>
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center gap-3">
-                {isDriver ? (
-                  <Link
-                    to="/offer-ride"
-                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98]"
-                  >
-                    <Car size={16} />
-                    Offer a Ride
-                  </Link>
-                ) : (
-                  <Link
-                    to="/find-ride"
-                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98]"
-                  >
-                    <Sparkles size={16} />
-                    Find a Ride
-                  </Link>
-                )}
-
-                <button
-                  type="button"
-                  onClick={logout}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
-                >
-                  <LogOut size={16} />
-                  Logout
-                </button>
-              </div>
-            </div>
-
-            {/* Navigation Tabs */}
-            <div className="mt-8 flex gap-2 border-b border-slate-100">
-              <button
-                type="button"
-                onClick={() => setActiveTab("overview")}
-                className={`pb-3 text-sm font-semibold transition ${
-                  activeTab === "overview"
-                    ? "border-b-2 border-blue-600 text-blue-600"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                Overview & Activity
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("account")}
-                className={`pb-3 text-sm font-semibold transition ${
-                  activeTab === "account"
-                    ? "border-b-2 border-blue-600 text-blue-600"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-              >
-                Account Details
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                {isDriver ? "Rides Published" : "Rides Taken"}
-              </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                <Car size={18} />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900">
-              {isDriver
-  ? user?.stats?.ridesPublished ?? 0
-  : user?.stats?.ridesTaken ?? 0}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Active in Ruston area
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Rating 
-              </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                <Star size={18} className="fill-amber-500" />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900">
-             {user?.stats?.rating
-  ? `${user.stats.rating} / 5.0`
-  : "No ratings yet"}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-  {user?.stats?.rating
-    ? "Based on community reviews"
-    : "No reviews yet"}
-</p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                {isDriver ? "Passengers" : "Trips Shared"}
-              </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-                <Award size={18} />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900">
-              {isDriver
-  ? `${user?.stats?.passengers ?? 0} passengers`
-  : `${user?.stats?.ridesTaken ?? 0} trips`}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Eco-friendly journeys
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Community
-              </span>
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
-                <Shield size={18} />
-              </div>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-slate-900">
-              Ruston / Tech
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Trusted member
-            </p>
-          </div>
-        </div>
-
-        {/* Tab Content */}
-        {activeTab === "overview" && (
-          <div className="mt-8 grid gap-8 lg:grid-cols-3">
-            {/* Main Action Hub */}
-            <div className="space-y-6 lg:col-span-2">
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+              {/* Quick Actions */}
+              <div className="rounded-xl border border-stone-200 bg-white p-6">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-bold text-slate-900">
+                  <h2 className="font-display text-base font-bold text-zinc-900">
                     Quick Access
                   </h2>
                   <Link
                     to="/my-rides"
-                    className="text-sm font-semibold text-blue-600 hover:text-blue-700"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-navy hover:text-navy-hover"
                   >
-                    View all my rides →
+                    Open My Rides
+                    <ArrowRight size={13} />
                   </Link>
                 </div>
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <Link
                     to="/my-rides"
-                    className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-blue-300 hover:bg-blue-50/50"
+                    className="group rounded-lg border border-stone-200 bg-paper p-4 transition-colors hover:border-navy/40"
                   >
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
-                      <Calendar size={22} />
+                    <div className="flex items-center justify-between">
+                      <Calendar size={18} className="text-navy" />
+                      <ArrowRight
+                        size={14}
+                        className="text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-navy"
+                      />
                     </div>
-                    <div className="mt-4">
-                      <h3 className="font-bold text-slate-900 group-hover:text-blue-600">
-                        My Journeys
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500">
-                        View upcoming, pending requests, and completed trips
-                      </p>
-                    </div>
+                    <h3 className="mt-3 font-display text-sm font-bold text-zinc-900">
+                      My Rides &amp; Bookings
+                    </h3>
+                    <p className="mt-1 text-xs leading-5 text-zinc-600">
+                      Track upcoming rides, pending seat requests, and past
+                      trips.
+                    </p>
                   </Link>
 
                   {isDriver ? (
                     <Link
                       to="/offer-ride"
-                      className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-blue-300 hover:bg-blue-50/50"
+                      className="group rounded-lg border border-stone-200 bg-paper p-4 transition-colors hover:border-navy/40"
                     >
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-                        <Car size={22} />
+                      <div className="flex items-center justify-between">
+                        <Car size={18} className="text-pine" />
+                        <ArrowRight
+                          size={14}
+                          className="text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-navy"
+                        />
                       </div>
-                      <div className="mt-4">
-                        <h3 className="font-bold text-slate-900 group-hover:text-blue-600">
-                          Publish a Ride
-                        </h3>
-                        <p className="mt-1 text-xs text-slate-500">
-                          Offer empty seats to fellow students heading your way
-                        </p>
-                      </div>
+                      <h3 className="mt-3 font-display text-sm font-bold text-zinc-900">
+                        Publish a New Ride
+                      </h3>
+                      <p className="mt-1 text-xs leading-5 text-zinc-600">
+                        Share open seats on your next drive around Ruston or
+                        I-20.
+                      </p>
                     </Link>
                   ) : (
                     <Link
                       to="/find-ride"
-                      className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-blue-300 hover:bg-blue-50/50"
+                      className="group rounded-lg border border-stone-200 bg-paper p-4 transition-colors hover:border-navy/40"
                     >
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
-                        <MapPin size={22} />
+                      <div className="flex items-center justify-between">
+                        <MapPin size={18} className="text-navy" />
+                        <ArrowRight
+                          size={14}
+                          className="text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-navy"
+                        />
                       </div>
-                      <div className="mt-4">
-                        <h3 className="font-bold text-slate-900 group-hover:text-blue-600">
-                          Search Available Rides
-                        </h3>
-                        <p className="mt-1 text-xs text-slate-500">
-                          Find affordable trips to Monroe, Shreveport, and campus
-                        </p>
-                      </div>
+                      <h3 className="mt-3 font-display text-sm font-bold text-zinc-900">
+                        Search Available Rides
+                      </h3>
+                      <p className="mt-1 text-xs leading-5 text-zinc-600">
+                        Browse upcoming student departures to Monroe,
+                        Shreveport, and beyond.
+                      </p>
                     </Link>
                   )}
                 </div>
               </div>
 
-              {/* Safety & Trust Note */}
-              <div className="rounded-3xl border border-blue-100 bg-blue-50/60 p-6 sm:p-7">
-                <div className="flex items-start gap-4">
-                  <div className="rounded-2xl bg-blue-600 p-3 text-white">
-                    <Shield size={24} />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900">
-                      UniVah Student Safety Community
-                    </h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">
-                      Your profile is verified within the UniVah ride-sharing
-                      network. All ride requests include driver contact details,
-                      cash-on-delivery transparency, and direct communication.
-                    </p>
-                  </div>
+              {/* Community Notice */}
+              <div className="flex items-start gap-3.5 rounded-xl border border-stone-200 bg-white p-5">
+                <ShieldCheck size={20} className="mt-0.5 shrink-0 text-pine" />
+                <div>
+                  <h3 className="font-display text-sm font-bold text-zinc-900">
+                    UniVah Community Standards
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-zinc-600">
+                    All rides on UniVah are coordinated directly between members
+                    with transparent vehicle details and cash-on-arrival
+                    contributions.
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Sidebar Profile Card */}
-            <div className="space-y-6">
-              <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h3 className="font-bold text-slate-900">
-                  Profile Details
-                </h3>
+            {/* Right: Contact Sidebar */}
+            <aside className="lg:col-span-4">
+              <div className="rounded-xl border border-stone-200 bg-white p-6">
+                <h2 className="font-display text-base font-bold text-zinc-900">
+                  Contact Information
+                </h2>
 
-                <div className="mt-5 space-y-4 text-sm">
-                  <div className="flex items-center gap-3">
-                    <Mail size={17} className="text-slate-400" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs text-slate-400">Email</p>
-                      <p className="truncate font-semibold text-slate-800">
+                <dl className="mt-5 space-y-4 text-sm">
+                  <div className="flex items-start gap-3">
+                    <Mail size={16} className="mt-0.5 shrink-0 text-zinc-400" />
+                    <div className="min-w-0">
+                      <dt className="text-xs text-zinc-500">Email</dt>
+                      <dd className="truncate font-medium text-zinc-900">
                         {user?.email || "N/A"}
-                      </p>
+                      </dd>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <Phone size={17} className="text-slate-400" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs text-slate-400">Phone</p>
-                      <p className="font-semibold text-slate-800">
+                  <div className="flex items-start gap-3">
+                    <Phone size={16} className="mt-0.5 shrink-0 text-zinc-400" />
+                    <div>
+                      <dt className="text-xs text-zinc-500">Phone</dt>
+                      <dd className="font-medium text-zinc-900 tabular-nums">
                         {user?.phone || "Not provided"}
-                      </p>
+                      </dd>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <MapPin size={17} className="text-slate-400" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs text-slate-400">Location</p>
-                      <p className="font-semibold text-slate-800">
+                  <div className="flex items-start gap-3">
+                    <MapPin size={16} className="mt-0.5 shrink-0 text-zinc-400" />
+                    <div>
+                      <dt className="text-xs text-zinc-500">Home Base</dt>
+                      <dd className="font-medium text-zinc-900">
                         Ruston, Louisiana
-                      </p>
+                      </dd>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-3">
-                    <Shield size={17} className="text-slate-400" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs text-slate-400">Role</p>
-                      <p className="font-semibold capitalize text-slate-800">
-                        {user?.role || "Passenger"}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                </dl>
               </div>
-            </div>
+            </aside>
           </div>
         )}
 
-        {/* Account Details Tab */}
         {activeTab === "account" && (
-          <div className="mt-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-bold text-slate-900">
+          <div className="mt-6 rounded-xl border border-stone-200 bg-white p-6 sm:p-8">
+            <h2 className="font-display text-lg font-bold text-zinc-900">
               Personal Information
             </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Your registered details on the UniVah platform.
+            <p className="mt-1 text-sm text-zinc-600">
+              Your registered account details on UniVah.
             </p>
 
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-lg border border-stone-200 bg-paper p-4">
+                <dt className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                   Full Name
-                </p>
-                <p className="mt-1 text-base font-bold text-slate-900">
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-zinc-900">
                   {user?.name || "N/A"}
-                </p>
+                </dd>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div className="rounded-lg border border-stone-200 bg-paper p-4">
+                <dt className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                   Email Address
-                </p>
-                <p className="mt-1 text-base font-bold text-slate-900">
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-zinc-900">
                   {user?.email || "N/A"}
-                </p>
+                </dd>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div className="rounded-lg border border-stone-200 bg-paper p-4">
+                <dt className="text-xs font-medium uppercase tracking-wider text-zinc-500">
                   Phone Number
-                </p>
-                <p className="mt-1 text-base font-bold text-slate-900">
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-zinc-900 tabular-nums">
                   {user?.phone || "Not provided"}
-                </p>
+                </dd>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Account Type
-                </p>
-                <p className="mt-1 text-base font-bold capitalize text-slate-900">
+              <div className="rounded-lg border border-stone-200 bg-paper p-4">
+                <dt className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  Account Role
+                </dt>
+                <dd className="mt-1 text-sm font-semibold capitalize text-zinc-900">
                   {user?.role || "Passenger"}
-                </p>
+                </dd>
               </div>
-            </div>
+            </dl>
 
-            <div className="mt-8 flex justify-end border-t border-slate-200 pt-6">
+            <div className="mt-8 flex justify-end border-t border-stone-200 pt-6">
               <button
                 type="button"
                 onClick={logout}
-                className="rounded-xl border border-red-300 bg-white px-6 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                className={getButtonClassName({
+                  variant: "danger",
+                  size: "md",
+                })}
               >
+                <LogOut size={15} />
                 Sign Out of UniVah
               </button>
             </div>

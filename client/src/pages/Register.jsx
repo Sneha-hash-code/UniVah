@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Input from "../components/common/Input";
-
+import { getButtonClassName } from "../components/common/buttonStyles";
 import { API_URL } from "../config/api";
 
 function Register() {
@@ -37,21 +37,18 @@ function Register() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `${API_URL}/api/auth/register`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            name: formData.name,
-            email: formData.email,
-            phone: formData.phone,
-            password: formData.password,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/api/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          password: formData.password,
+        }),
+      });
 
       const data = await response.json();
 
@@ -60,37 +57,39 @@ function Register() {
       }
 
       navigate("/login");
-    } catch (error) {
-      setError(error.message);
+    } catch (err) {
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="flex min-h-[80vh] items-center justify-center bg-slate-50 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-slate-900">
-            Create Account
+    <main className="flex min-h-[80vh] items-center justify-center bg-paper px-4 py-12">
+      <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-7 sm:p-8">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            UniVah Ruston
+          </p>
+          <h1 className="mt-1.5 font-display text-2xl font-bold text-zinc-900">
+            Create your student account
           </h1>
-
-          <p className="mt-2 text-slate-500">
-            Join UniVah and start your journey
+          <p className="mt-1.5 text-sm text-zinc-600">
+            Join fellow riders and drivers across campus and the I-20 corridor.
           </p>
         </div>
 
         {error && (
-          <div className="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+          <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <Input
             label="Full Name"
             name="name"
-            placeholder="Enter your full name"
+            placeholder="Alex Johnson"
             value={formData.name}
             onChange={handleChange}
             required
@@ -100,7 +99,7 @@ function Register() {
             label="Email"
             type="email"
             name="email"
-            placeholder="Enter your email"
+            placeholder="you@example.com"
             value={formData.email}
             onChange={handleChange}
             required
@@ -110,7 +109,7 @@ function Register() {
             label="Phone"
             type="tel"
             name="phone"
-            placeholder="Enter your phone number"
+            placeholder="(318) 555-0142"
             value={formData.phone}
             onChange={handleChange}
             required
@@ -139,19 +138,24 @@ function Register() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className={getButtonClassName({
+              variant: "primary",
+              size: "lg",
+              fullWidth: true,
+              className: "mt-2",
+            })}
           >
             {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-500">
+        <p className="mt-6 border-t border-stone-200 pt-5 text-center text-sm text-zinc-600">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="font-semibold text-blue-600 hover:text-blue-700"
+            className="font-semibold text-navy hover:text-navy-hover"
           >
-            Login
+            Sign in
           </Link>
         </p>
       </div>

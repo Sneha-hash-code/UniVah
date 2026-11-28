@@ -2,40 +2,102 @@ import { Link } from "react-router-dom";
 
 function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link to="/" className="text-xl font-bold text-blue-600">
+    <footer className="mt-auto border-t border-stone-200 bg-white">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <Link to="/" className="font-display text-xl font-bold text-navy">
               UniVah
             </Link>
-
-            <p className="mt-2 max-w-sm text-sm text-slate-500">
-              Connecting people and making travel easier across Ruston and beyond.
+            <p className="mt-2.5 max-w-sm text-sm leading-6 text-zinc-600">
+              Student-to-student ride sharing across Ruston, Grambling, Monroe,
+              and the I-20 corridor. Share empty seats, split fuel costs, and
+              travel together.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-6 text-sm text-slate-600">
-            <Link to="/about" className="hover:text-blue-600">
-              About
-            </Link>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                Rides
+              </p>
+              <ul className="mt-3 space-y-2.5 text-sm text-zinc-600">
+                <li>
+                  <Link
+                    to="/find-ride"
+                    className="transition-colors hover:text-navy"
+                  >
+                    Find a Ride
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/offer-ride"
+                    className="transition-colors hover:text-navy"
+                  >
+                    Offer a Ride
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/my-rides"
+                    className="transition-colors hover:text-navy"
+                  >
+                    My Rides
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
-            <Link to="/how-it-works" className="hover:text-blue-600">
-              How It Works
-            </Link>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                Platform
+              </p>
+              <ul className="mt-3 space-y-2.5 text-sm text-zinc-600">
+                <li>
+                  <Link
+                    to="/how-it-works"
+                    className="transition-colors hover:text-navy"
+                  >
+                    How It Works
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/about"
+                    className="transition-colors hover:text-navy"
+                  >
+                    About UniVah
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/profile"
+                    className="transition-colors hover:text-navy"
+                  >
+                    Student Profile
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
-            <Link to="/find-ride" className="hover:text-blue-600">
-              Find a Ride
-            </Link>
-
-            <Link to="/offer-ride" className="hover:text-blue-600">
-              Offer a Ride
-            </Link>
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                Corridor
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-zinc-500">
+                <li>Ruston &amp; Tech Campus</li>
+                <li>Grambling, LA</li>
+                <li>Monroe &amp; West Monroe</li>
+                <li>Shreveport, LA</li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        <div className="mt-8 border-t border-slate-200 pt-6 text-sm text-slate-500">
-          © {new Date().getFullYear()} UniVah. All rights reserved.
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-stone-200 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} UniVah. Built for the Ruston student community.</p>
+          <p>Direct student carpooling • Pay driver upon arrival</p>
         </div>
       </div>
     </footer>

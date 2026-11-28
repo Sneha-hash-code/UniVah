@@ -1,75 +1,61 @@
-import { DollarSign, Leaf, ShieldCheck, Smartphone } from "lucide-react";
-import Card from "../common/Card";
+import studentDriverImg from "../../assets/student-driver.jpg";
 
-const features = [
+const highlights = [
   {
-    icon: ShieldCheck,
-    title: "Safe & Verified",
+    title: "Built for campus schedules",
     description:
-      "Connect with verified riders and drivers for a more trustworthy journey.",
+      "Whether you are heading home for the weekend, catching a ride to Monroe Regional Airport, or commuting between Tech and Grambling, rides match real student schedules.",
   },
   {
-    icon: DollarSign,
-    title: "Affordable Travel",
+    title: "Fair fuel-cost sharing",
     description:
-      "Share the cost of your trip and make everyday travel more affordable.",
+      "Drivers set a clear per-seat contribution upfront with zero platform markups or surge pricing. Riders pay the driver directly when the trip finishes.",
   },
   {
-    icon: Leaf,
-    title: "Travel Sustainably",
+    title: "Details visible before you request",
     description:
-      "Fewer cars on the road means less traffic and a smaller environmental footprint.",
-  },
-  {
-    icon: Smartphone,
-    title: "Simple Booking",
-    description:
-      "Find, request, and manage your rides from one simple platform.",
+      "Review the driver's name, car model, departure time, and remaining seats before sending a seat request.",
   },
 ];
 
 function WhyUniVah() {
   return (
-    <section className="bg-slate-50 py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-wider text-blue-600">
-            Why UniVah
-          </p>
-
-          <h2 className="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
-            More than just a ride
-          </h2>
-
-          <p className="mt-4 text-slate-600">
-            We're making local transportation simpler, safer, and more
-            accessible for everyone.
+    <section className="border-t border-stone-200 bg-white py-16 sm:py-24">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
+        <div className="lg:col-span-6">
+          <div className="overflow-hidden rounded-2xl border border-stone-200 bg-stone-100">
+            <img
+              src={studentDriverImg}
+              alt="Student driver standing beside a compact hatchback on a tree-lined campus street"
+              className="aspect-[4/3] w-full object-cover"
+            />
+          </div>
+          <p className="mt-3 text-xs text-zinc-500">
+            Students share empty seats on trips they are already making along I-20.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((feature) => {
-            const Icon = feature.icon;
+        <div className="lg:col-span-6 lg:pl-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            Why students use UniVah
+          </p>
 
-            return (
-              <Card
-                key={feature.title}
-                className="transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                  <Icon size={23} />
-                </div>
+          <h2 className="mt-2 font-display text-3xl font-bold text-zinc-900 sm:text-4xl">
+            Practical regional travel without relying on expensive rideshares.
+          </h2>
 
-                <h3 className="mt-6 text-lg font-semibold text-slate-900">
-                  {feature.title}
+          <div className="mt-8 divide-y divide-stone-200 border-t border-stone-200">
+            {highlights.map((item) => (
+              <div key={item.title} className="py-5">
+                <h3 className="font-display text-base font-bold text-zinc-900">
+                  {item.title}
                 </h3>
-
-                <p className="mt-3 text-sm leading-6 text-slate-600">
-                  {feature.description}
+                <p className="mt-1.5 text-sm leading-6 text-zinc-600">
+                  {item.description}
                 </p>
-              </Card>
-            );
-          })}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

@@ -1,22 +1,45 @@
 import { useEffect, useState } from "react";
-
 import {
   ArrowLeft,
-  CalendarDays,
   Car,
   Check,
   CheckCircle2,
-  Clock3,
-  MapPin,
+  Mail,
   Users,
   X,
 } from "lucide-react";
-
 import { Link, useParams } from "react-router-dom";
 
 import { useRide } from "../context/RideContext";
-
 import { API_URL } from "../config/api";
+import { getButtonClassName } from "../components/common/buttonStyles";
+
+function formatTime(timeVal) {
+  if (!timeVal) return "Time TBD";
+  if (/^\d{1,2}:\d{2}$/.test(timeVal)) {
+    const d = new Date(`1970-01-01T${timeVal}`);
+    if (!isNaN(d.getTime())) {
+      return d.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+    }
+  }
+  return timeVal;
+}
+
+function getStatusBadgeClasses(status) {
+  if (status === "Completed" || status === "Accepted") {
+    return "bg-pine-soft text-pine border border-pine/20";
+  }
+  if (status === "Cancelled" || status === "Rejected") {
+    return "bg-red-50 text-red-700 border border-red-200";
+  }
+  if (status === "Pending") {
+    return "bg-amber-50 text-amber-800 border border-amber-200";
+  }
+  return "bg-navy-soft text-navy border border-navy/15";
+}
 
 function ManageRide() {
   const params = useParams();
@@ -40,7 +63,6 @@ function ManageRide() {
   const [completeLoading, setCompleteLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
 
-  // Fetch ride + passenger requests
   useEffect(() => {
     let isMounted = true;
 
@@ -54,23 +76,17 @@ function ManageRide() {
         }
 
         const token = localStorage.getItem("token");
-
         if (!token) {
           throw new Error("Please log in to manage this ride.");
         }
 
-        // Fetch the actual ride
-        const rideResponse = await fetch(
-          `${API_URL}/api/rides/${rideId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+        const rideResponse = await fetch(`${API_URL}/api/rides/${rideId}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-        );
+        });
 
         const rideData = await rideResponse.json();
-
         if (!rideResponse.ok) {
           throw new Error(rideData.message || "Failed to fetch ride");
         }
@@ -79,18 +95,15 @@ function ManageRide() {
           setRide(rideData.ride);
         }
 
-        // Fetch requests for this specific ride
         const rideRequests = await getRideRequests(rideId);
-
         if (isMounted) {
           setRequests(rideRequests || []);
         }
-      } catch (error) {
-        console.error("Manage ride error:", error);
-
+      } catch (err) {
+        console.error("Manage ride error:", err);
         if (isMounted) {
           setError(
-            error.message || "Something went wrong while loading the ride.",
+            err.message || "Something went wrong while loading the ride."
           );
         }
       } finally {
@@ -107,7 +120,6 @@ function ManageRide() {
     };
   }, [rideId, getRideRequests]);
 
-  // Complete Ride handler
   const handleCompleteRide = async () => {
     try {
       setCompleteLoading(true);
@@ -128,7 +140,7 @@ function ManageRide() {
               "Content-Type": "application/json",
               Authorization: `Bearer ${token}`,
             },
-          },
+          }
         );
         const data = await response.json();
         if (!response.ok) {
@@ -143,7 +155,7 @@ function ManageRide() {
         setRide((prev) => (prev ? { ...prev, status: "Completed" } : prev));
       }
 
-      setActionSuccess("Ride successfully marked as completed!");
+      setActionSuccess("Ride marked as completed.");
     } catch (err) {
       console.error("Complete ride error:", err);
       setActionError(err.message || "Failed to complete ride.");
@@ -152,7 +164,6 @@ function ManageRide() {
     }
   };
 
-  // Cancel Ride handler
   const handleCancelRide = async () => {
     try {
       setCancelLoading(true);
@@ -160,27 +171,22 @@ function ManageRide() {
       setActionSuccess("");
 
       const token = localStorage.getItem("token");
-
       if (!token) {
         throw new Error("Please log in to cancel this ride.");
       }
 
-      const response = await fetch(
-        `${API_URL}/api/rides/${rideId}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            status: "Cancelled",
-          }),
+      const response = await fetch(`${API_URL}/api/rides/${rideId}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      );
+        body: JSON.stringify({
+          status: "Cancelled",
+        }),
+      });
 
       const data = await response.json();
-
       if (!response.ok) {
         throw new Error(data.message || "Failed to cancel ride.");
       }
@@ -191,7 +197,7 @@ function ManageRide() {
         setRide((prev) => (prev ? { ...prev, status: "Cancelled" } : prev));
       }
 
-      setActionSuccess("Ride successfully cancelled!");
+      setActionSuccess("Ride successfully cancelled.");
     } catch (err) {
       console.error("Cancel ride error:", err);
       setActionError(err.message || "Failed to cancel ride.");
@@ -200,7 +206,6 @@ function ManageRide() {
     }
   };
 
-  // Accept / Reject request
   const handleRequestStatus = async (requestId, status) => {
     try {
       setActionError("");
@@ -211,97 +216,83 @@ function ManageRide() {
       if (data?.request) {
         setRequests((current) =>
           current.map((request) =>
-            request._id === requestId ? data.request : request,
-          ),
+            request._id === requestId ? data.request : request
+          )
         );
       }
 
       if (data?.ride) {
         setRide(data.ride);
       }
-    } catch (error) {
-      console.error("Update request error:", error);
-
-      setActionError(error.message || "Failed to update passenger request.");
+    } catch (err) {
+      console.error("Update request error:", err);
+      setActionError(err.message || "Failed to update passenger request.");
     }
   };
 
   const pendingRequests = requests.filter(
-    (request) => request.status === "Pending",
+    (request) => request.status === "Pending"
   );
 
   const formatDate = (date) => {
     if (!date) return "Date unavailable";
-
     return new Date(date).toLocaleDateString("en-US", {
-      month: "long",
+      weekday: "short",
+      month: "short",
       day: "numeric",
       year: "numeric",
     });
   };
 
-  const getStatusBadgeClasses = (status) => {
-    if (status === "Completed") {
-      return "bg-emerald-50 text-emerald-700 border border-emerald-200";
-    }
-    if (status === "Cancelled") {
-      return "bg-red-50 text-red-700 border border-red-200";
-    }
-    return "bg-blue-50 text-blue-700 border border-blue-200";
-  };
-
-  // Loading state
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
-        <div className="mx-auto max-w-4xl">
+      <main className="min-h-screen bg-paper px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl">
           <Link
             to="/my-rides"
-            className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-blue-600"
+            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-600 hover:text-navy"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={16} />
             Back to My Rides
           </Link>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
-
-            <p className="mt-4 text-sm text-slate-500">Loading your ride...</p>
+          <div className="rounded-xl border border-stone-200 bg-white p-10 text-center">
+            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-stone-300 border-t-navy" />
+            <p className="mt-3 text-sm font-medium text-zinc-600">
+              Loading ride management...
+            </p>
           </div>
         </div>
       </main>
     );
   }
 
-  // Error state
   if (error || !ride) {
     return (
-      <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
-        <div className="mx-auto max-w-4xl">
+      <main className="min-h-screen bg-paper px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl">
           <Link
             to="/my-rides"
-            className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-blue-600"
+            className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-600 hover:text-navy"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={16} />
             Back to My Rides
           </Link>
 
-          <div className="rounded-3xl border border-red-200 bg-red-50 p-10 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-              <X size={25} className="text-red-600" />
-            </div>
-
-            <h2 className="mt-4 text-lg font-bold text-red-800">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center">
+            <h2 className="font-display text-lg font-bold text-red-800">
               Unable to load ride
             </h2>
-
-            <p className="mt-2 text-sm text-red-600">
+            <p className="mt-1.5 text-sm text-red-700">
               {error || "Ride not found."}
             </p>
-
             <Link
               to="/my-rides"
-              className="mt-6 inline-flex rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+              className={getButtonClassName({
+                variant: "primary",
+                size: "sm",
+                className: "mt-5",
+              })}
             >
               Return to My Rides
             </Link>
@@ -312,85 +303,48 @@ function ManageRide() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
-      <div className="mx-auto max-w-4xl">
-        {/* Back */}
+    <main className="min-h-screen bg-paper px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl">
         <Link
           to="/my-rides"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-blue-600"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-zinc-600 transition-colors hover:text-navy"
         >
-          <ArrowLeft size={18} />
+          <ArrowLeft size={16} />
           Back to My Rides
         </Link>
 
-        {/* Header */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {/* Page Header */}
+        <div className="flex flex-col gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-blue-600">
-              DRIVER DASHBOARD
+            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              Driver Controls
             </p>
-
-            <h1 className="mt-2 text-3xl font-bold text-slate-900">
+            <h1 className="mt-1 font-display text-3xl font-bold text-zinc-900">
               Manage Ride
             </h1>
-
-            <p className="mt-2 text-slate-600">
-              Manage passenger requests and your journey status.
+            <p className="mt-1.5 text-sm text-zinc-600">
+              Review passenger seat requests and update your trip status.
             </p>
           </div>
 
-          {/* Header Action & Badge */}
-          <div className="flex flex-wrap items-center gap-3">
-            <span
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${getStatusBadgeClasses(
-                ride.status,
-              )}`}
-            >
-              {ride.status || "Published"}
-            </span>
-
-            {ride.status === "Published" ? (
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  disabled={completeLoading || cancelLoading}
-                  onClick={handleCompleteRide}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <CheckCircle2 size={17} />
-                  {completeLoading ? "Completing..." : "Complete Ride"}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={completeLoading || cancelLoading}
-                  onClick={handleCancelRide}
-                  className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 shadow-sm transition hover:bg-red-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <X size={17} />
-                  {cancelLoading ? "Cancelling..." : "Cancel Ride"}
-                </button>
-              </div>
-            ) : ride.status === "Completed" ? (
-              <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700">
-                <CheckCircle2 size={15} />
-                Ride Completed
-              </div>
-            ) : null}
-          </div>
+          <span
+            className={`w-fit rounded-md px-3 py-1 text-xs font-semibold ${getStatusBadgeClasses(
+              ride.status
+            )}`}
+          >
+            Status: {ride.status || "Published"}
+          </span>
         </div>
 
-        {/* Action Error / Success alerts */}
+        {/* Alerts */}
         {actionError && (
-          <div className="mb-6 flex items-center justify-between rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 shadow-sm">
-            <div className="flex items-center gap-2">
-              <X size={18} className="text-red-600" />
-              <span>{actionError}</span>
-            </div>
+          <div className="mt-6 flex items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <span>{actionError}</span>
             <button
               type="button"
               onClick={() => setActionError("")}
               className="text-red-500 hover:text-red-700"
+              aria-label="Dismiss error"
             >
               <X size={16} />
             </button>
@@ -398,305 +352,226 @@ function ManageRide() {
         )}
 
         {actionSuccess && (
-          <div className="mb-6 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700 shadow-sm">
+          <div className="mt-6 flex items-center justify-between rounded-xl border border-pine/25 bg-pine-soft px-4 py-3 text-sm text-pine">
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={18} className="text-emerald-600" />
+              <CheckCircle2 size={16} />
               <span>{actionSuccess}</span>
             </div>
             <button
               type="button"
               onClick={() => setActionSuccess("")}
-              className="text-emerald-500 hover:text-emerald-700"
+              className="text-pine hover:opacity-75"
+              aria-label="Dismiss message"
             >
               <X size={16} />
             </button>
           </div>
         )}
 
-        {/* Ride Summary */}
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          {/* Ride Header */}
-          <div className="border-b border-slate-200 p-6 sm:p-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Left: Passenger Requests Queue */}
+          <section className="lg:col-span-7">
+            <div className="mb-4 flex items-center justify-between">
               <div>
-                <div className="flex items-center gap-2.5">
-                  <p className="text-sm font-medium text-blue-600">Your Ride</p>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${getStatusBadgeClasses(
-                      ride.status,
-                    )}`}
-                  >
-                    {ride.status || "Published"}
-                  </span>
-                </div>
-
-                <h2 className="mt-1 text-2xl font-bold text-slate-900">
-                  {ride.from} → {ride.to}
+                <h2 className="font-display text-lg font-bold text-zinc-900">
+                  Passenger Requests
                 </h2>
-              </div>
-
-              <div className="rounded-2xl bg-blue-50 px-5 py-3 text-center">
-                <p className="text-xs text-slate-500">Price per seat</p>
-
-                <p className="text-2xl font-bold text-blue-600">
-                  ${ride.price}
+                <p className="text-xs text-zinc-500">
+                  Accept or decline riders wanting to join this trip.
                 </p>
               </div>
-            </div>
-          </div>
 
-          {/* Ride Details */}
-          <div className="grid gap-3 p-6 sm:grid-cols-2 sm:p-8">
-            {/* Date */}
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-              <CalendarDays size={20} className="text-blue-600" />
-
-              <div>
-                <p className="text-xs text-slate-500">Date</p>
-
-                <p className="font-semibold text-slate-900">
-                  {formatDate(ride.date)}
-                </p>
-              </div>
-            </div>
-
-            {/* Departure */}
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-              <Clock3 size={20} className="text-blue-600" />
-
-              <div>
-                <p className="text-xs text-slate-500">Departure</p>
-
-                <p className="font-semibold text-slate-900">
-                  {ride.departureTime}
-                </p>
-              </div>
-            </div>
-
-            {/* Available Seats */}
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-              <Users size={20} className="text-blue-600" />
-
-              <div>
-                <p className="text-xs text-slate-500">Available Seats</p>
-
-                <p className="font-semibold text-slate-900">
-                  {ride.availableSeats}
-                </p>
-              </div>
-            </div>
-
-            {/* Vehicle */}
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-4">
-              <Car size={20} className="text-blue-600" />
-
-              <div>
-                <p className="text-xs text-slate-500">Vehicle</p>
-
-                <p className="font-semibold text-slate-900">{ride.vehicle}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Route */}
-          <div className="border-t border-slate-200 p-6 sm:p-8">
-            <h2 className="text-lg font-bold text-slate-900">Route</h2>
-
-            <div className="mt-4 rounded-2xl bg-slate-50 p-5">
-              <div className="flex gap-4">
-                {/* Route Icons */}
-                <div className="flex flex-col items-center">
-                  <MapPin size={20} className="text-blue-600" />
-
-                  <div className="my-2 h-8 border-l border-dashed border-slate-300" />
-
-                  <MapPin size={20} className="text-red-500" />
-                </div>
-
-                {/* Locations */}
-                <div className="space-y-5">
-                  <div>
-                    <p className="text-xs text-slate-500">PICKUP</p>
-
-                    <p className="mt-1 font-semibold text-slate-900">
-                      {ride.from}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-slate-500">DESTINATION</p>
-
-                    <p className="mt-1 font-semibold text-slate-900">
-                      {ride.to}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Ride Action Footer */}
-          <div className="flex flex-col gap-4 border-t border-slate-200 bg-slate-50/70 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-slate-500">Current Status:</span>
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${getStatusBadgeClasses(
-                  ride.status,
-                )}`}
-              >
-                {ride.status || "Published"}
+              <span className="rounded-md bg-navy-soft px-2.5 py-1 text-xs font-semibold text-navy tabular-nums">
+                {pendingRequests.length} Pending
               </span>
             </div>
 
-            {ride.status === "Published" ? (
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  disabled={completeLoading || cancelLoading}
-                  onClick={handleCompleteRide}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <CheckCircle2 size={18} />
-                  {completeLoading ? "Completing Ride..." : "Complete Ride"}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={completeLoading || cancelLoading}
-                  onClick={handleCancelRide}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-6 py-3 text-sm font-semibold text-red-600 shadow-sm transition hover:bg-red-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <X size={18} />
-                  {cancelLoading ? "Cancelling Ride..." : "Cancel Ride"}
-                </button>
-              </div>
-            ) : ride.status === "Completed" ? (
-              <div className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">
-                <CheckCircle2 size={18} />
-                Ride completed successfully
-              </div>
-            ) : (
-              <div className="inline-flex items-center gap-2 text-sm font-semibold text-red-600">
-                <X size={18} />
-                Ride cancelled
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Passenger Requests */}
-        <section className="mt-8">
-          {/* Section Header */}
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-bold text-slate-900">
-                Passenger Requests
-              </h2>
-
-              <p className="mt-1 text-sm text-slate-500">
-                Review passengers who want to join your ride.
-              </p>
-            </div>
-
-            <span className="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-600">
-              {pendingRequests.length} Pending
-            </span>
-          </div>
-
-          {/* Requests */}
-          <div className="mt-4 space-y-4">
             {requests.length === 0 ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
-                  <Users size={24} className="text-slate-400" />
+              <div className="rounded-xl border border-stone-200 bg-white p-8 text-center">
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-stone-100 text-zinc-500">
+                  <Users size={20} />
                 </div>
-
-                <h3 className="mt-4 font-semibold text-slate-900">
+                <h3 className="mt-4 font-display text-base font-bold text-zinc-900">
                   No passenger requests yet
                 </h3>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  Passenger requests will appear here when someone wants to join
-                  your ride.
+                <p className="mt-1 text-sm text-zinc-600">
+                  Requests will appear here as soon as students ask to join your
+                  ride.
                 </p>
               </div>
             ) : (
-              requests.map((request) => (
-                <article
-                  key={request._id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    {/* Passenger */}
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-600">
-                        {request.passenger?.name
-                          ? request.passenger.name.charAt(0).toUpperCase()
-                          : "P"}
+              <div className="space-y-3">
+                {requests.map((request) => (
+                  <article
+                    key={request._id}
+                    className="rounded-xl border border-stone-200 bg-white p-5"
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-soft text-sm font-bold text-navy">
+                          {request.passenger?.name
+                            ? request.passenger.name.charAt(0).toUpperCase()
+                            : "P"}
+                        </div>
+
+                        <div className="min-w-0">
+                          <h3 className="truncate font-display text-sm font-bold text-zinc-900">
+                            {request.passenger?.name || "Student Passenger"}
+                          </h3>
+                          {request.passenger?.email && (
+                            <a
+                              href={`mailto:${request.passenger.email}`}
+                              className="mt-0.5 inline-flex items-center gap-1 truncate text-xs text-zinc-500 hover:text-navy"
+                            >
+                              <Mail size={11} />
+                              {request.passenger.email}
+                            </a>
+                          )}
+                          <p className="mt-0.5 text-xs text-zinc-600 tabular-nums">
+                            Requesting {request.seats || 1}{" "}
+                            {(request.seats || 1) > 1 ? "seats" : "seat"}
+                          </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <h3 className="font-semibold text-slate-900">
-                          {request.passenger?.name || "Passenger"}
-                        </h3>
+                      {request.status === "Pending" ? (
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            disabled={requestLoading}
+                            onClick={() =>
+                              handleRequestStatus(request._id, "Accepted")
+                            }
+                            className={getButtonClassName({
+                              variant: "success",
+                              size: "sm",
+                            })}
+                          >
+                            <Check size={15} />
+                            Accept
+                          </button>
 
-                        <p className="mt-1 text-sm text-slate-500">
-                          {request.passenger?.email || "Passenger request"}
-                        </p>
-
-                        <p className="mt-1 text-sm text-slate-500">
-                          {request.seats || 1} seat
-                          {(request.seats || 1) > 1 ? "s" : ""}
-                        </p>
-                      </div>
+                          <button
+                            type="button"
+                            disabled={requestLoading}
+                            onClick={() =>
+                              handleRequestStatus(request._id, "Rejected")
+                            }
+                            className={getButtonClassName({
+                              variant: "secondary",
+                              size: "sm",
+                            })}
+                          >
+                            <X size={15} />
+                            Decline
+                          </button>
+                        </div>
+                      ) : (
+                        <span
+                          className={`w-fit rounded-md px-2.5 py-1 text-xs font-semibold ${getStatusBadgeClasses(
+                            request.status
+                          )}`}
+                        >
+                          {request.status}
+                        </span>
+                      )}
                     </div>
-
-                    {/* Actions / Status */}
-                    {request.status === "Pending" ? (
-                      <div className="flex gap-2">
-                        {/* Accept */}
-                        <button
-                          type="button"
-                          disabled={requestLoading}
-                          onClick={() =>
-                            handleRequestStatus(request._id, "Accepted")
-                          }
-                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          <Check size={17} />
-                          Accept
-                        </button>
-
-                        {/* Reject */}
-                        <button
-                          type="button"
-                          disabled={requestLoading}
-                          onClick={() =>
-                            handleRequestStatus(request._id, "Rejected")
-                          }
-                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          <X size={17} />
-                          Reject
-                        </button>
-                      </div>
-                    ) : (
-                      <span
-                        className={`w-fit rounded-full px-3 py-1 text-xs font-semibold ${
-                          request.status === "Accepted"
-                            ? "bg-green-50 text-green-700"
-                            : "bg-red-50 text-red-700"
-                        }`}
-                      >
-                        {request.status}
-                      </span>
-                    )}
-                  </div>
-                </article>
-              ))
+                  </article>
+                ))}
+              </div>
             )}
-          </div>
-        </section>
+          </section>
+
+          {/* Right: Trip Summary & Status Actions */}
+          <aside className="lg:col-span-5">
+            <div className="rounded-xl border border-stone-200 bg-white p-6">
+              <div className="flex items-start justify-between gap-3 border-b border-stone-200 pb-4">
+                <div>
+                  <p className="text-xs font-medium uppercase tracking-wider text-zinc-500">
+                    Trip Summary
+                  </p>
+                  <h2 className="mt-1 font-display text-lg font-bold text-zinc-900">
+                    {ride.from} → {ride.to}
+                  </h2>
+                </div>
+                <p className="font-display text-xl font-bold text-zinc-900 tabular-nums">
+                  ${ride.price}
+                </p>
+              </div>
+
+              <dl className="mt-4 space-y-3 text-sm">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500">Date</dt>
+                  <dd className="font-medium text-zinc-900">
+                    {formatDate(ride.date)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500">Departure</dt>
+                  <dd className="font-medium text-zinc-900 tabular-nums">
+                    {formatTime(ride.departureTime)}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500">Seats remaining</dt>
+                  <dd className="font-medium text-zinc-900 tabular-nums">
+                    {ride.availableSeats}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-zinc-500">Vehicle</dt>
+                  <dd className="flex items-center gap-1.5 font-medium text-zinc-900">
+                    <Car size={14} className="text-zinc-400" />
+                    {ride.vehicle}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="mt-6 border-t border-stone-200 pt-5">
+                {ride.status === "Published" ? (
+                  <div className="space-y-2.5">
+                    <button
+                      type="button"
+                      disabled={completeLoading || cancelLoading}
+                      onClick={handleCompleteRide}
+                      className={getButtonClassName({
+                        variant: "success",
+                        size: "md",
+                        fullWidth: true,
+                      })}
+                    >
+                      <CheckCircle2 size={16} />
+                      {completeLoading
+                        ? "Completing Ride..."
+                        : "Mark Ride Completed"}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={completeLoading || cancelLoading}
+                      onClick={handleCancelRide}
+                      className={getButtonClassName({
+                        variant: "danger",
+                        size: "md",
+                        fullWidth: true,
+                      })}
+                    >
+                      {cancelLoading ? "Cancelling Ride..." : "Cancel Ride"}
+                    </button>
+                  </div>
+                ) : ride.status === "Completed" ? (
+                  <div className="rounded-lg border border-pine/20 bg-pine-soft p-3.5 text-center text-sm font-semibold text-pine">
+                    Ride completed
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-red-200 bg-red-50 p-3.5 text-center text-sm font-semibold text-red-700">
+                    Ride cancelled
+                  </div>
+                )}
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </main>
   );

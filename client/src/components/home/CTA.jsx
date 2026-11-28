@@ -1,34 +1,41 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { getButtonClassName } from "../common/buttonStyles";
 
 function CTA() {
   return (
-    <section className="bg-white py-20">
-      <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
-        <h2 className="text-3xl font-bold text-slate-900 sm:text-4xl">
-          Ready to make your next trip easier?
-        </h2>
+    <section className="bg-white py-16 sm:py-20">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-stone-200 bg-paper p-8 sm:p-12 lg:flex-row lg:items-center">
+          <div className="max-w-xl">
+            <h2 className="font-display text-2xl font-bold text-zinc-900 sm:text-3xl">
+              Heading out of Ruston this week?
+            </h2>
+            <p className="mt-2.5 text-base leading-7 text-zinc-600">
+              Check open seats posted by fellow students or list empty seats on
+              your next drive.
+            </p>
+          </div>
 
-        <p className="mx-auto mt-4 max-w-2xl text-slate-600">
-          Find a ride around Ruston or share your journey with someone heading
-          the same way.
-        </p>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Link
+              to="/find-ride"
+              className={getButtonClassName({ variant: "primary", size: "lg" })}
+            >
+              Find a Ride
+              <ArrowRight size={17} />
+            </Link>
 
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <Link
-            to="/find-ride"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white transition hover:bg-blue-700 active:scale-[0.98]"
-          >
-            Find a Ride
-            <ArrowRight size={18} />
-          </Link>
-
-          <Link
-            to="/offer-ride"
-            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-50"
-          >
-            Offer a Ride
-          </Link>
+            <Link
+              to="/offer-ride"
+              className={getButtonClassName({
+                variant: "secondary",
+                size: "lg",
+              })}
+            >
+              Offer a Ride
+            </Link>
+          </div>
         </div>
       </div>
     </section>

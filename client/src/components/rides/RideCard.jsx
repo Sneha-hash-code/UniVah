@@ -1,13 +1,15 @@
-import { ArrowRight, Car } from "lucide-react";
+import { ArrowRight, Car, ShieldCheck } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import UserAvatar from "../common/UserAvatar";
 import { getButtonClassName } from "../common/buttonStyles";
+import { getVerificationSummary } from "../../utils/verification";
 
 function RideCard({ ride, matchNote = "" }) {
   const navigate = useNavigate();
 
   const driverName = ride?.driver?.name || "Student Driver";
-  const driverInitial = driverName.charAt(0).toUpperCase() || "D";
   const seats = Number(ride?.availableSeats ?? 0);
+  const verificationInfo = getVerificationSummary(ride?.driver);
 
   return (
     <article
@@ -76,21 +78,38 @@ function RideCard({ ride, matchNote = "" }) {
       {/* Footer: Driver + Vehicle + Action */}
       <div className="mt-5 flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-navy-soft text-xs font-bold text-navy">
-            {driverInitial}
-          </div>
+          <UserAvatar
+            src={ride?.driver?.avatar}
+            name={driverName}
+            size="sm"
+            variant="soft"
+          />
 
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-zinc-900">
-              {driverName}
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="truncate text-sm font-semibold text-zinc-900">
+                {driverName}
+              </p>
+              {verificationInfo.badgeLabel && (
+                <span
+                  className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                    verificationInfo.isVerified
+                      ? "bg-pine-soft text-pine"
+                      : "bg-navy-soft text-navy"
+                  }`}
+                >
+                  <ShieldCheck size={10} />
+                  {verificationInfo.badgeLabel}
+                </span>
+              )}
+            </div>
             {ride.vehicle ? (
               <p className="flex items-center gap-1.5 truncate text-xs text-zinc-500">
                 <Car size={12} className="shrink-0 text-zinc-400" />
                 <span className="truncate">{ride.vehicle}</span>
               </p>
             ) : (
-              <p className="text-xs text-zinc-500">Verified student driver</p>
+              <p className="text-xs text-zinc-500">UniVah student driver</p>
             )}
           </div>
         </div>

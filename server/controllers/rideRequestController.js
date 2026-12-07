@@ -1,4 +1,6 @@
 const mongoose = require("mongoose");
+const USER_PUBLIC_FIELDS =
+  "name email phone role avatar universityEmailVerified verification.status verification.documentType verification.documentLabel";
 const RideRequest = require("../models/RideRequest");
 const Ride = require("../models/Ride");
 
@@ -70,7 +72,7 @@ const createRideRequest = async (req, res) => {
     });
 
     const populatedRequest = await RideRequest.findById(request._id)
-      .populate("passenger", "name email phone role")
+      .populate("passenger", USER_PUBLIC_FIELDS)
       .populate("ride");
 
     res.status(201).json({
@@ -124,7 +126,7 @@ const getRideRequests = async (req, res) => {
     const requests = await RideRequest.find({
       ride: rideId,
     })
-      .populate("passenger", "name email phone role")
+      .populate("passenger", USER_PUBLIC_FIELDS)
       .sort({ createdAt: -1 });
 
     res.status(200).json({
@@ -151,7 +153,7 @@ const getMyRideRequests = async (req, res) => {
         path: "ride",
         populate: {
           path: "driver",
-          select: "name email phone role",
+          select: USER_PUBLIC_FIELDS,
         },
       })
       .sort({ createdAt: -1 });
@@ -224,7 +226,7 @@ const updateRideRequestStatus = async (req, res) => {
       await request.save();
 
       const populatedRequest = await RideRequest.findById(request._id)
-        .populate("passenger", "name email phone role")
+        .populate("passenger", USER_PUBLIC_FIELDS)
         .populate("ride");
 
       return res.status(200).json({
@@ -260,7 +262,7 @@ const updateRideRequestStatus = async (req, res) => {
     await request.save();
 
     const populatedRequest = await RideRequest.findById(request._id)
-      .populate("passenger", "name email phone role")
+      .populate("passenger", USER_PUBLIC_FIELDS)
       .populate("ride");
 
     return res.status(200).json({

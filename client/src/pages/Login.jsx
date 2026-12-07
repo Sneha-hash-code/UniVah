@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Input from "../components/common/Input";
+import SocialAuthSection from "../components/auth/SocialAuthSection";
 import { getButtonClassName } from "../components/common/buttonStyles";
 import { API_URL } from "../config/api";
 
@@ -66,17 +67,19 @@ function Login() {
             Sign in to your account
           </h1>
           <p className="mt-1.5 text-sm text-zinc-600">
-            Find seats, offer rides, and manage your trips.
+            Use Google, your university (.edu) email, or your UniVah password.
           </p>
         </div>
 
+        <SocialAuthSection mode="login" />
+
         {error && (
-          <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <Input
             label="Email"
             type="email"

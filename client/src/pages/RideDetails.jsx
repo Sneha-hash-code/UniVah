@@ -14,8 +14,10 @@ import { useRide } from "../context/RideContext";
 import { useAuth } from "../context/AuthContext";
 import { API_URL } from "../config/api";
 import RideMap from "../components/rides/RideMap";
+import UserAvatar from "../components/common/UserAvatar";
 import { getButtonClassName } from "../components/common/buttonStyles";
 import { coordsObjectToTuple } from "../utils/geocoding";
+import { getVerificationSummary } from "../utils/verification";
 
 function formatTime(timeVal) {
   if (!timeVal) return "Time TBD";
@@ -189,7 +191,7 @@ function RideDetails() {
   if (!ride) return null;
 
   const driverName = ride.driver?.name || "Student Driver";
-  const driverInitial = driverName.charAt(0).toUpperCase() || "D";
+  const driverVerification = getVerificationSummary(ride.driver);
   const formattedDate = ride.date
     ? new Date(ride.date).toLocaleDateString("en-US", {
         weekday: "short",
@@ -320,17 +322,26 @@ function RideDetails() {
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-stone-200 bg-paper p-4">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-navy text-base font-bold text-white">
-                    {driverInitial}
-                  </div>
+                  <UserAvatar
+                    src={ride.driver?.avatar}
+                    name={driverName}
+                    size="lg"
+                  />
 
                   <div>
                     <p className="font-display text-base font-bold text-zinc-900">
                       {driverName} {isDriver && "(You)"}
                     </p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-600">
-                      <ShieldCheck size={13} className="text-pine" />
-                      Verified UniVah student member
+                      <ShieldCheck
+                        size={13}
+                        className={
+                          driverVerification.isVerified
+                            ? "text-pine"
+                            : "text-navy"
+                        }
+                      />
+                      {driverVerification.badgeLabel || "UniVah community member"}
                     </p>
                   </div>
                 </div>

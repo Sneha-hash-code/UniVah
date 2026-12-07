@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   Mail,
+  ShieldCheck,
   Users,
   X,
 } from "lucide-react";
@@ -12,7 +13,9 @@ import { Link, useParams } from "react-router-dom";
 
 import { useRide } from "../context/RideContext";
 import { API_URL } from "../config/api";
+import UserAvatar from "../components/common/UserAvatar";
 import { getButtonClassName } from "../components/common/buttonStyles";
+import { getVerificationSummary } from "../utils/verification";
 
 function formatTime(timeVal) {
   if (!timeVal) return "Time TBD";
@@ -401,23 +404,42 @@ function ManageRide() {
               </div>
             ) : (
               <div className="space-y-3">
-                {requests.map((request) => (
+                {requests.map((request) => {
+                  const passengerVerification = getVerificationSummary(
+                    request.passenger
+                  );
+                  return (
                   <article
                     key={request._id}
                     className="rounded-xl border border-stone-200 bg-white p-5"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3.5">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy-soft text-sm font-bold text-navy">
-                          {request.passenger?.name
-                            ? request.passenger.name.charAt(0).toUpperCase()
-                            : "P"}
-                        </div>
+                        <UserAvatar
+                          src={request.passenger?.avatar}
+                          name={request.passenger?.name || "Passenger"}
+                          size="md"
+                          variant="soft"
+                        />
 
                         <div className="min-w-0">
-                          <h3 className="truncate font-display text-sm font-bold text-zinc-900">
-                            {request.passenger?.name || "Student Passenger"}
-                          </h3>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <h3 className="truncate font-display text-sm font-bold text-zinc-900">
+                              {request.passenger?.name || "Student Passenger"}
+                            </h3>
+                            {passengerVerification.badgeLabel && (
+                              <span
+                                className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                                  passengerVerification.isVerified
+                                    ? "bg-pine-soft text-pine"
+                                    : "bg-navy-soft text-navy"
+                                }`}
+                              >
+                                <ShieldCheck size={10} />
+                                {passengerVerification.badgeLabel}
+                              </span>
+                            )}
+                          </div>
                           {request.passenger?.email && (
                             <a
                               href={`mailto:${request.passenger.email}`}
@@ -477,7 +499,8 @@ function ManageRide() {
                       )}
                     </div>
                   </article>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>

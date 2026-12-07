@@ -2,7 +2,9 @@ import { useState, useRef, useEffect } from "react";
 import { Menu, X, User, LogOut, ChevronDown, Calendar, Plus } from "lucide-react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import UserAvatar from "../common/UserAvatar";
 import { getButtonClassName } from "../common/buttonStyles";
+import { getVerificationSummary } from "../../utils/verification";
 
 function BrandMark() {
   return (
@@ -79,6 +81,7 @@ function Navbar() {
   };
 
   const isDriver = user?.role?.toLowerCase() === "driver";
+  const verificationInfo = getVerificationSummary(user);
 
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur-sm">
@@ -153,9 +156,12 @@ function Navbar() {
                   }`}
                   aria-expanded={isProfileOpen}
                 >
-                  <div className="flex h-7 w-7 items-center justify-center rounded-md bg-navy text-xs font-bold text-white">
-                    {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
-                  </div>
+                  <UserAvatar
+                    src={user?.avatar}
+                    name={user?.name}
+                    size="xs"
+                    rounded="md"
+                  />
                   <span className="max-w-28 truncate font-medium text-zinc-800">
                     {user?.name?.split(" ")[0] || "Account"}
                   </span>
@@ -187,7 +193,7 @@ function Navbar() {
                           {user?.role || "Passenger"}
                         </span>
                         <span className="text-[11px] text-zinc-500">
-                          Verified account
+                          {verificationInfo.badgeLabel || "Unverified ID"}
                         </span>
                       </div>
                     </div>
@@ -299,9 +305,12 @@ function Navbar() {
             {isAuthenticated ? (
               <div className="mt-3 border-t border-stone-200 pt-3">
                 <div className="flex items-center gap-3 rounded-lg bg-stone-50 p-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md bg-navy text-sm font-bold text-white">
-                    {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
-                  </div>
+                  <UserAvatar
+                    src={user?.avatar}
+                    name={user?.name}
+                    size="sm"
+                    rounded="md"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-zinc-900">
                       {user?.name || "Profile"}

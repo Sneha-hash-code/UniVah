@@ -18,19 +18,77 @@ const userSchema = new mongoose.Schema(
 
     phone: {
       type: String,
-      required: true,
+      default: "",
       trim: true,
     },
 
     password: {
       type: String,
-      required: true,
+      default: "",
     },
 
     role: {
       type: String,
       enum: ["passenger", "driver"],
       default: "passenger",
+    },
+
+    avatar: {
+      type: String,
+      default: "",
+    },
+
+    authProvider: {
+      type: String,
+      enum: ["local", "google", "university"],
+      default: "local",
+    },
+
+    googleId: {
+      type: String,
+      default: "",
+    },
+
+    universityEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+
+    verification: {
+      status: {
+        type: String,
+        enum: ["unverified", "pending", "verified", "rejected"],
+        default: "unverified",
+      },
+      documentType: {
+        type: String,
+        enum: ["", "student_id", "green_card", "us_citizenship"],
+        default: "",
+      },
+      documentLabel: {
+        type: String,
+        default: "",
+      },
+      institutionOrAuthority: {
+        type: String,
+        default: "",
+        trim: true,
+      },
+      documentNumberLast4: {
+        type: String,
+        default: "",
+        trim: true,
+      },
+      documentImage: {
+        type: String,
+        default: "",
+      },
+      submittedAt: {
+        type: Date,
+      },
+      verifiedAt: {
+        type: Date,
+      },
     },
   },
   {

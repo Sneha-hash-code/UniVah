@@ -1,15 +1,18 @@
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import RideMap from "../components/rides/RideMap";
+import LocationPickerInput from "../components/common/LocationPickerInput";
 import { getButtonClassName } from "../components/common/buttonStyles";
-import { locations } from "../data/locations";
+import { reverseGeocodePosition } from "../utils/geocoding";
 import { API_URL } from "../config/api";
 
 function OfferRide() {
   const [formData, setFormData] = useState({
     from: "",
     to: "",
+    fromCoords: null,
+    toCoords: null,
     date: "",
     departureTime: "",
     seats: "1",
@@ -18,15 +21,42 @@ function OfferRide() {
     description: "",
   });
 
+  const [pickMode, setPickMode] = useState(null);
   const [publishedRide, setPublishedRide] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    });
+    }));
+  };
+
+  const handleMapSelect = async (mode, coords) => {
+    if (!mode || !coords) {
+      setPickMode(null);
+      return;
+    }
+
+    const [lat, lng] = coords;
+    const placeholderLabel = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+
+    setFormData((prev) => ({
+      ...prev,
+      ...(mode === "pickup"
+        ? { from: placeholderLabel, fromCoords: coords }
+        : { to: placeholderLabel, toCoords: coords }),
+    }));
+    setPickMode(null);
+
+    const resolvedName = await reverseGeocodePosition(lat, lng);
+    setFormData((prev) => ({
+      ...prev,
+      ...(mode === "pickup"
+        ? { from: resolvedName, fromCoords: coords }
+        : { to: resolvedName, toCoords: coords }),
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -41,22 +71,38 @@ function OfferRide() {
         throw new Error("Please log in to publish a ride.");
       }
 
+      const payload = {
+        from: formData.from,
+        to: formData.to,
+        date: formData.date,
+        departureTime: formData.departureTime,
+        availableSeats: Number(formData.seats),
+        price: Number(formData.price),
+        vehicle: formData.vehicle,
+        description: formData.description,
+      };
+
+      if (Array.isArray(formData.fromCoords) && formData.fromCoords.length === 2) {
+        payload.fromCoordinates = {
+          lat: formData.fromCoords[0],
+          lng: formData.fromCoords[1],
+        };
+      }
+
+      if (Array.isArray(formData.toCoords) && formData.toCoords.length === 2) {
+        payload.toCoordinates = {
+          lat: formData.toCoords[0],
+          lng: formData.toCoords[1],
+        };
+      }
+
       const response = await fetch(`${API_URL}/api/rides`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          from: formData.from,
-          to: formData.to,
-          date: formData.date,
-          departureTime: formData.departureTime,
-          availableSeats: Number(formData.seats),
-          price: Number(formData.price),
-          vehicle: formData.vehicle,
-          description: formData.description,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
@@ -150,16 +196,10 @@ function OfferRide() {
             Offer a Ride
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-600">
-            Post your upcoming trip so students heading the same direction can
-            split gas costs with you.
+            Search for a campus landmark, city, or street address—or drop pins
+            directly on the map to set your exact pickup and drop-off points.
           </p>
         </div>
-
-        <datalist id="univah-locations">
-          {Object.values(locations).map((loc) => (
-            <option key={loc.name} value={loc.name} />
-          ))}
-        </datalist>
 
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           {/* Form Column */}
@@ -174,45 +214,53 @@ function OfferRide() {
               </h2>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="from"
-                    className="mb-1.5 block text-sm font-medium text-zinc-700"
-                  >
-                    Leaving from
-                  </label>
-                  <input
-                    id="from"
-                    name="from"
-                    type="text"
-                    list="univah-locations"
-                    value={formData.from}
-                    onChange={handleChange}
-                    placeholder="e.g. Ruston, LA"
-                    required
-                    className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-navy focus:ring-2 focus:ring-navy/10"
-                  />
-                </div>
+                <LocationPickerInput
+                  id="from"
+                  name="from"
+                  label="Leaving from"
+                  labelClassName="mb-1.5 block text-sm font-medium text-zinc-700"
+                  placeholder="e.g. Louisiana Tech University or address"
+                  value={formData.from}
+                  dotColor="navy"
+                  required
+                  isPickingOnMap={pickMode === "pickup"}
+                  onPickOnMap={() =>
+                    setPickMode((prev) =>
+                      prev === "pickup" ? null : "pickup"
+                    )
+                  }
+                  onChange={(val, coords) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      from: val,
+                      fromCoords: coords,
+                    }))
+                  }
+                />
 
-                <div>
-                  <label
-                    htmlFor="to"
-                    className="mb-1.5 block text-sm font-medium text-zinc-700"
-                  >
-                    Going to
-                  </label>
-                  <input
-                    id="to"
-                    name="to"
-                    type="text"
-                    list="univah-locations"
-                    value={formData.to}
-                    onChange={handleChange}
-                    placeholder="e.g. Monroe, LA"
-                    required
-                    className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-navy focus:ring-2 focus:ring-navy/10"
-                  />
-                </div>
+                <LocationPickerInput
+                  id="to"
+                  name="to"
+                  label="Going to"
+                  labelClassName="mb-1.5 block text-sm font-medium text-zinc-700"
+                  placeholder="e.g. Walmart Ruston, Monroe, or address"
+                  value={formData.to}
+                  dotColor="pine"
+                  required
+                  isPickingOnMap={pickMode === "destination"}
+                  onPickOnMap={() =>
+                    setPickMode((prev) =>
+                      prev === "destination" ? null : "destination"
+                    )
+                  }
+                  onChange={(val, coords) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      to: val,
+                      toCoords: coords,
+                    }))
+                  }
+                />
 
                 <div>
                   <label
@@ -335,10 +383,12 @@ function OfferRide() {
                 htmlFor="description"
                 className="block font-display text-base font-bold text-zinc-900"
               >
-                3. Pickup notes <span className="font-normal text-zinc-400">(optional)</span>
+                3. Pickup notes{" "}
+                <span className="font-normal text-zinc-400">(optional)</span>
               </label>
               <p className="mt-1 text-xs text-zinc-500">
-                Mention luggage space, exact campus meetup spot, or drop-off flexibility.
+                Mention luggage space, exact campus meetup spot, or drop-off
+                flexibility.
               </p>
 
               <textarea
@@ -360,7 +410,8 @@ function OfferRide() {
 
             <div className="mt-8 flex flex-col gap-3 border-t border-stone-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-zinc-500">
-                You review and accept every passenger request before sharing your trip.
+                Only drivers authorized to work off-campus may earn money on
+                UniVah.
               </p>
               <button
                 type="submit"
@@ -376,19 +427,63 @@ function OfferRide() {
             </div>
           </form>
 
-          {/* Sticky Route Preview & Driver Guide */}
-          <aside className="space-y-5 lg:sticky lg:top-24 lg:col-span-5">
+          {/* Sticky Interactive Route Map & Driver Guide */}
+          <aside className="space-y-5 lg:sticky lg:top-28 lg:col-span-5">
             <div className="rounded-xl border border-stone-200 bg-white p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-display text-sm font-bold text-zinc-900">
-                  Route Preview
-                </h2>
-                <span className="text-xs text-zinc-500">Updates as you type</span>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-sm font-bold text-zinc-900">
+                    Interactive Route Preview
+                  </h2>
+                  <p className="text-xs text-zinc-500">
+                    Type a place or click a button to pin directly on the map.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPickMode((prev) =>
+                        prev === "pickup" ? null : "pickup"
+                      )
+                    }
+                    className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      pickMode === "pickup"
+                        ? "border-navy bg-navy text-white"
+                        : "border-stone-300 bg-white text-zinc-700 hover:bg-stone-50"
+                    }`}
+                  >
+                    <MapPin size={12} />
+                    Pin Pickup (A)
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPickMode((prev) =>
+                        prev === "destination" ? null : "destination"
+                      )
+                    }
+                    className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      pickMode === "destination"
+                        ? "border-pine bg-pine text-white"
+                        : "border-stone-300 bg-white text-zinc-700 hover:bg-stone-50"
+                    }`}
+                  >
+                    <MapPin size={12} />
+                    Pin Drop-off (B)
+                  </button>
+                </div>
               </div>
 
               <RideMap
                 pickup={formData.from || "Ruston, LA"}
                 destination={formData.to || "Monroe, LA"}
+                pickupCoords={formData.fromCoords}
+                destinationCoords={formData.toCoords}
+                pickMode={pickMode}
+                onMapSelect={handleMapSelect}
                 heightClass="h-64"
               />
             </div>
@@ -398,9 +493,18 @@ function OfferRide() {
                 Before you publish
               </h3>
               <ul className="mt-3 space-y-2.5 text-xs leading-5 text-zinc-600">
-                <li>• Set a fair per-seat amount to split gas—riders pay in person at drop-off.</li>
-                <li>• Include your car color and model so riders can spot you easily at pickup.</li>
-                <li>• You can accept/decline passenger requests or cancel anytime from My Rides.</li>
+                <li>
+                  • Pick a specific spot like Tolliver Hall, Walmart Supercenter,
+                  or an exact street address so riders know where to meet.
+                </li>
+                <li>
+                  • Include your car color and model so riders can spot you
+                  easily at pickup.
+                </li>
+                <li>
+                  • Only authorized drivers allowed to work off-campus may earn
+                  money through UniVah.
+                </li>
               </ul>
             </div>
           </aside>

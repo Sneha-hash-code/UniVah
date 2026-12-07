@@ -20,6 +20,16 @@ const rideSchema = new mongoose.Schema(
       trim: true,
     },
 
+    fromCoordinates: {
+      lat: { type: Number },
+      lng: { type: Number },
+    },
+
+    toCoordinates: {
+      lat: { type: Number },
+      lng: { type: Number },
+    },
+
     date: {
       type: Date,
       required: true,

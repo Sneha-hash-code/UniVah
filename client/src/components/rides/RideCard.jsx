@@ -2,7 +2,7 @@ import { ArrowRight, Car } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getButtonClassName } from "../common/buttonStyles";
 
-function RideCard({ ride }) {
+function RideCard({ ride, matchNote = "" }) {
   const navigate = useNavigate();
 
   const driverName = ride?.driver?.name || "Student Driver";
@@ -22,6 +22,11 @@ function RideCard({ ride }) {
           </span>
           <span className="text-zinc-300">•</span>
           <span className="text-zinc-600">{ride.date}</span>
+          {matchNote && (
+            <span className="rounded bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600">
+              {matchNote}
+            </span>
+          )}
         </div>
 
         <div className="text-right">

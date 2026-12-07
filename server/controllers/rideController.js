@@ -10,6 +10,8 @@ const createRide = async (req, res) => {
     const {
       from,
       to,
+      fromCoordinates,
+      toCoordinates,
       date,
       departureTime,
       availableSeats,
@@ -36,10 +38,23 @@ const createRide = async (req, res) => {
       await User.findByIdAndUpdate(req.userId, { role: "driver" });
     }
 
+    const sanitizeCoords = (coords) => {
+      if (
+        coords &&
+        Number.isFinite(Number(coords.lat)) &&
+        Number.isFinite(Number(coords.lng))
+      ) {
+        return { lat: Number(coords.lat), lng: Number(coords.lng) };
+      }
+      return undefined;
+    };
+
     const ride = await Ride.create({
       driver: req.userId,
       from,
       to,
+      fromCoordinates: sanitizeCoords(fromCoordinates),
+      toCoordinates: sanitizeCoords(toCoordinates),
       date,
       departureTime,
       availableSeats,

@@ -15,6 +15,7 @@ import { useAuth } from "../context/AuthContext";
 import { API_URL } from "../config/api";
 import RideMap from "../components/rides/RideMap";
 import { getButtonClassName } from "../components/common/buttonStyles";
+import { coordsObjectToTuple } from "../utils/geocoding";
 
 function formatTime(timeVal) {
   if (!timeVal) return "Time TBD";
@@ -305,6 +306,8 @@ function RideDetails() {
               <RideMap
                 pickup={ride.from}
                 destination={ride.to}
+                pickupCoords={coordsObjectToTuple(ride.fromCoordinates)}
+                destinationCoords={coordsObjectToTuple(ride.toCoordinates)}
                 heightClass="h-72"
               />
             </section>
@@ -379,7 +382,7 @@ function RideDetails() {
           </div>
 
           {/* Right Column: Sticky Price & Action Card */}
-          <aside className="lg:sticky lg:top-24 lg:col-span-5">
+          <aside className="lg:sticky lg:top-28 lg:col-span-5">
             <div className="rounded-xl border border-stone-200 bg-white p-6">
               <div className="flex items-baseline justify-between border-b border-stone-200 pb-5">
                 <div>

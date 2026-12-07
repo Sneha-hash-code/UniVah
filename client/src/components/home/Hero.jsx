@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Search, ArrowRight } from "lucide-react";
-import { locations } from "../../data/locations";
 import { getButtonClassName } from "../common/buttonStyles";
+import LocationPickerInput from "../common/LocationPickerInput";
 import heroCarpoolImg from "../../assets/hero-carpool.jpg";
 
 function Hero() {
@@ -10,6 +10,8 @@ function Hero() {
   const [formData, setFormData] = useState({
     from: "",
     to: "",
+    fromCoords: null,
+    toCoords: null,
     date: "",
     seats: "1",
   });
@@ -53,9 +55,9 @@ function Hero() {
               </h1>
 
               <p className="mt-4 max-w-lg text-base leading-relaxed text-stone-200 sm:text-lg">
-                Connect with verified students heading between Ruston,
-                Grambling, Monroe, and Shreveport. Split fuel costs and pay in
-                person at drop-off.
+                Connect with verified students heading between Louisiana Tech,
+                Grambling, Monroe, and Shreveport. Search by campus, landmark,
+                or exact address.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -79,49 +81,39 @@ function Hero() {
           >
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
               <div className="lg:col-span-3">
-                <label
-                  htmlFor="hero-from"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500"
-                >
-                  Leaving from
-                </label>
-                <select
+                <LocationPickerInput
                   id="hero-from"
                   name="from"
+                  label="Leaving from"
+                  placeholder="LA Tech, Walmart, city, or address"
                   value={formData.from}
-                  onChange={handleChange}
-                  className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10"
-                >
-                  <option value="">Any pickup</option>
-                  {Object.values(locations).map((loc) => (
-                    <option key={loc.name} value={loc.name}>
-                      {loc.name}
-                    </option>
-                  ))}
-                </select>
+                  dotColor="navy"
+                  onChange={(val, coords) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      from: val,
+                      fromCoords: coords,
+                    }))
+                  }
+                />
               </div>
 
               <div className="lg:col-span-3">
-                <label
-                  htmlFor="hero-to"
-                  className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-zinc-500"
-                >
-                  Going to
-                </label>
-                <select
+                <LocationPickerInput
                   id="hero-to"
                   name="to"
+                  label="Going to"
+                  placeholder="Monroe, Grambling, or address"
                   value={formData.to}
-                  onChange={handleChange}
-                  className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-navy focus:ring-2 focus:ring-navy/10"
-                >
-                  <option value="">Any destination</option>
-                  {Object.values(locations).map((loc) => (
-                    <option key={loc.name} value={loc.name}>
-                      {loc.name}
-                    </option>
-                  ))}
-                </select>
+                  dotColor="pine"
+                  onChange={(val, coords) =>
+                    setFormData((prev) => ({
+                      ...prev,
+                      to: val,
+                      toCoords: coords,
+                    }))
+                  }
+                />
               </div>
 
               <div className="lg:col-span-2">
